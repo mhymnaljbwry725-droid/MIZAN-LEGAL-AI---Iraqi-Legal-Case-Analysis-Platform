@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b46">
+<title>ميزان | المنصة القانونية العراقية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f2f5f8;color:#172638}
+header{background:#102b46;color:white;text-align:center;padding:28px 15px}
+.logo{font-size:38px;color:#d6b66a;font-weight:bold}
+header p{color:#dce5ed}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;background:white;padding:12px}
+nav button{border:0;padding:12px;background:#eaf0f5;color:#102b46;border-radius:7px;font-weight:bold}
+nav button.active{background:#102b46;color:white}
+main{max-width:950px;margin:20px auto;padding:12px}
+.card{background:white;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
+h2{color:#102b46}
+input,textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ccd5df;border-radius:7px;font-family:inherit}
+textarea{min-height:110px}
+.primary{background:#102b46;color:white;border:0;padding:13px 20px;border-radius:7px;font-weight:bold}
+.result{background:#eef3f7;padding:15px;border-radius:8px;margin-top:15px;white-space:pre-wrap}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#667}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">مِيزان</div>
+<h1>المنصة القانونية العراقية الذكية</h1>
+<p>مرجعك الرقمي للتشريعات والمعرفة القانونية العراقية</p>
+</header>
+
+<nav>
+<button class="active" onclick="page('home',this)">الرئيسية</button>
+<button onclick="page('search',this)">البحث القانوني</button>
+<button onclick="page('laws',this)">مكتبة القوانين</button>
+<button onclick="page('cases',this)">إدارة القضايا</button>
+<button onclick="page('about',this)">عن ميزان</button>
+</nav>
+
+<main>
+
+<section id="home" class="screen">
+<div class="card">
+<h2>مرحباً بك في ميزان</h2>
+<p>منصة قانونية عراقية ذكية تهدف إلى تسهيل الوصول إلى التشريعات والقوانين والقرارات والتعليمات العراقية.</p>
+</div>
+<div class="card">
+<h2>خدماتنا</h2>
+<p>⚖️ البحث القانوني الذكي</p>
+<p>📚 مكتبة التشريعات العراقية</p>
+<p>📁 تنظيم الملفات والقضايا</p>
+<p>🔎 تحليل النصوص القانونية مستقبلاً</p>
+</div>
+</section>
+
+<section id="search" class="screen hidden">
+<div class="card">
+<h2>البحث القانوني</h2>
+<input id="query" placeholder="اكتب اسم القانون أو رقم المادة">
+<button class="primary" onclick="search()">ابدأ البحث</button>
+<div id="answer" class="result hidden"></div>
+<p>سيتم ربط هذه الخدمة بقاعدة التشريعات العراقية والمصادر الرسمية لاحقاً.</p>
+</div>
+</section>
+
+<section id="laws" class="screen hidden">
+<div class="card">
+<h2>مكتبة التشريعات العراقية</h2>
+<input id="lawname" placeholder="اسم القانون">
+<input id="lawnum" placeholder="رقم القانون وسنة صدوره">
+<textarea id="lawtext" placeholder="معلومات عن القانون"></textarea>
+<button class="primary" onclick="saveLaw()">إضافة تشريع</button>
+<div id="lawlist"></div>
+</div>
+</section>
+
+<section id="cases" class="screen hidden">
+<div class="card">
+<h2>إدارة القضايا</h2>
+<input id="casename" placeholder="عنوان القضية">
+<input id="casenum" placeholder="رقم القضية">
+<textarea id="casenote" placeholder="الملاحظات"></textarea>
+<button class="primary" onclick="saveCase()">إضافة ملف</button>
+<div id="caselist"></div>
+</div>
+</section>
+
+<section id="about" class="screen hidden">
+<div class="card">
+<h2>عن منصة ميزان</h2>
+<p>مشروع عراقي يهدف إلى بناء منصة رقمية متخصصة في المعرفة القانونية والتشريعات العراقية.</p>
+<p>تعتمد المنصة على قاعدة تشريعات خاصة بها مع ربط المعلومات بالمصادر الرسمية والتحقق من صحتها.</p>
+</div>
+</section>
+
+</main>
+
+<footer>ميزان © 2026 | المنصة القانونية العراقية</footer>
+
+<script>
+function page(id,btn){
+document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+btn.classList.add('active');
+}
+
+function search(){
+let q=document.getElementById('query').value.trim();
+let a=document.getElementById('answer');
+a.classList.remove('hidden');
+a.textContent=q?'تم استلام طلب البحث عن: '+q+'\nسيتم تفعيل البحث في قاعدة التشريعات عند الربط.':'يرجى كتابة موضوع البحث.';
+}
+
+function saveLaw(){
+let n=document.getElementById('lawname').value.trim();
+let num=document.getElementById('lawnum').value.trim();
+let t=document.getElementById('lawtext').value.trim();
+if(!n||!num){alert('يرجى إدخال اسم القانون ورقمه');return;}
+let d=document.createElement('div');
+d.className='result';
+d.textContent=n+' - '+num+'\n'+t;
+document.getElementById('lawlist').appendChild(d);
+document.getElementById('lawname').value='';
+document.getElementById('lawnum').value='';
+document.getElementById('lawtext').value='';
+}
+
+function saveCase(){
+let n=document.getElementById('casename').value.trim();
+let num=document.getElementById('casenum').value.trim();
+let t=document.getElementById('casenote').value.trim();
+if(!n||!num){alert('يرجى إدخال عنوان القضية ورقمها');return;}
+let d=document.createElement('div');
+d.className='result';
+d.textContent=n+' - '+num+'\n'+t;
+document.getElementById('caselist').appendChild(d);
+document.getElementById('casename').value='';
+document.getElementById('casenum').value='';
+document.getElementById('casenote').value='';
+}
+</script>
+</body>
+</html>
