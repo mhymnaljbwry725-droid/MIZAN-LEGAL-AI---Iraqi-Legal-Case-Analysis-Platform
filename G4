@@ -1,0 +1,72 @@
+{
+  "ruleset_metadata": {
+    "case_type": "administrative",
+    "jurisdiction": "Republic of Iraq",
+    "version": "1.0.0",
+    "effective_date": "2026-12-13",
+    "applicable_laws": [
+      "قانون مجلس الدولة العراقي رقم 65 لسنة 1979 المعدل",
+      "قانون انضباط موظفي الدولة والقطاع العام رقم 14 لسنة 1991 المعدل",
+      "قانون المرافعات المدنية رقم 83 لسنة 1969 المعدل"
+    ]
+  },
+  "execution_pipeline": [
+    {
+      "stage": 1,
+      "stage_name": "الفحص الشكلي والاختصاص والتظلم والمدد (إلزامي قبل الموضوع)",
+      "rules": [
+        {
+          "rule_id": "ADM-PROC-001",
+          "title": "الاختصاص (محكمة القضاء الإداري أو محكمة قضاء الموظفين)",
+          "check_instruction": "تحقق من طبيعة النزاع وهل يدخل ضمن اختصاص محكمة القضاء الإداري (الطعن في الأوامر والقرارات الإدارية الفردية) أو محكمة قضاء الموظفين (الحقوق الناشئة عن قوانين الخدمة والانضباط) أو جهة أخرى.",
+          "required_fields": ["court_or_tribunal_name", "dispute_nature", "administrative_order_ref"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "يُفصل بين ولاية محكمة القضاء الإداري ومحكمة قضاء الموظفين والجهات القضائية الأخرى وفق النصوص النافذة."
+        },
+        {
+          "rule_id": "ADM-PROC-002",
+          "title": "الخصومة والصفة والمصلحة في الطعن الإداري",
+          "check_instruction": "تحقق من صفة ومصلحة الطاعن وتوجيه الخصومة إلى رئيس الجهة الإدارية أو الوزير المختص إضافة لوظيفته، مع بيان الأمر أو القرار الإداري المطعون فيه.",
+          "required_fields": ["appellant_standing", "respondent_authority", "administrative_order_ref"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "يشترط لقبول الطعن الإداري توفر المصلحة والصفة وتحديد القرار الإداري وتوجيه الخصومة للجهة المختصة."
+        },
+        {
+          "rule_id": "ADM-PROC-003",
+          "title": "التظلم الإداري السابق والمدد القانونية للطعن",
+          "check_instruction": "تحقق من وجود تظلم إداري سابق لدى الجهة مصدرة القرار وتاريخه، وتاريخ التبلغ أو العلم بالقرار الإداري، وتاريخ إقامة الطعن لحساب المدد القانونية مع تنبيه التحقق من التبليغ.",
+          "required_fields": ["order_date_or_notification_date", "grievance_date", "filing_date"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تُعد مواعيد التظلم والطعن الإداري من المسائل الحساسة التي تستوجب التحقق الدقيق من تواريخ التبليغ والنصوص النافذة."
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "stage_name": "الفحص الموضوعي للقرار الإداري والآثار",
+      "rules": [
+        {
+          "rule_id": "ADM-SUB-001",
+          "title": "مضمون القرار الإداري وأسبابه والآثار المترتبة",
+          "check_instruction": "استخرج رقم وتاريخ ومضمون الأمر أو القرار الإداري والوقائع والأسباب الواردة فيه، وما يترتب عليه من آثار وظيفية أو مالية أو إدارية بحسب المستندات.",
+          "required_fields": ["order_summary", "stated_reasons", "resulting_effects"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "يجب إسناد كل ملاحظة حول القرار أو أسبابه إلى المستندات المرفقة أو إدارجها كغير محسومة عند نقص الأوراق."
+        },
+        {
+          "rule_id": "ADM-SUB-002",
+          "title": "تطابق المرفقات والقرارات والكتب الرسمية",
+          "check_instruction": "قارن الأرقام والتواريخ والأسماء بين الأمر الإداري وكتب التبليغ أو التظلم وعريضة الطعن وأشر لأي نقص أو تعارض.",
+          "required_fields": ["extracted_documents", "all_extracted_dates"],
+          "severity_if_missing_or_flagged": "medium",
+          "legal_hint": "عدم إرفاق القرار الإداري أو وثيقة التبليغ يُسجل كنقص مستندي يستوجب الاستكمال."
+        }
+      ]
+    }
+  ],
+  "output_constraints": {
+    "forbid_automatic_nullity_claim": true,
+    "require_page_citation": true,
+    "unverified_law_fallback": "الحالة القانونية تحتاج تحققاً بشرياً من النص النافذ في الوقائع العراقية"
+  }
+}
