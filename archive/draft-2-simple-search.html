@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ميزان | المنصة القانونية العراقية</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  color: #17243a;
+}
+header {
+  background: #102b46;
+  color: white;
+  padding: 24px 18px;
+  text-align: center;
+}
+header h1 { margin: 0 0 8px; font-size: 32px; }
+header p { margin: 0; color: #d5e2ee; }
+main { max-width: 850px; margin: 28px auto; padding: 16px; }
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+h2 { color: #17466c; }
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ccd5df;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  background: #17466c;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 20px;
+  margin-top: 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.note { color: #64748b; line-height: 1.8; }
+footer { text-align: center; padding: 22px; color: #64748b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>مِيزان</h1>
+  <p>المنصة القانونية العراقية الذكية</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>مرحباً بك في ميزان</h2>
+    <p>منصة للبحث في التشريعات العراقية والمواد القانونية والقرارات القضائية.</p>
+  </section>
+
+  <section class="card">
+    <h2>البحث القانوني</h2>
+    <input id="search" type="text"
+      placeholder="اكتب اسم القانون أو رقم المادة أو موضوع البحث">
+    <button onclick="searchLaw()">بحث</button>
+    <p id="result" class="note"></p>
+  </section>
+
+  <section class="card">
+    <h2>أقسام المنصة</h2>
+    <p>📚 التشريعات والقوانين العراقية</p>
+    <p>⚖️ المواد القانونية</p>
+    <p>🏛️ القرارات والأحكام القضائية</p>
+    <p>📝 التعديلات القانونية</p>
+    <p>🔎 المصادر الرسمية</p>
+  </section>
+
+  <section class="card">
+    <h2>رسالة ميزان</h2>
+    <p class="note">
+      هدفنا تسهيل الوصول إلى المعلومة القانونية العراقية
+      بالاعتماد على مصادر موثوقة ورسمية.
+      يجب التحقق من النص القانوني ومصدره قبل الاعتماد عليه.
+    </p>
+  </section>
+</main>
+
+<footer>مِيزان © 2026 — المنصة القانونية العراقية</footer>
+
+<script>
+function searchLaw() {
+  const value = document.getElementById("search").value.trim();
+  document.getElementById("result").textContent =
+    value ? "سيتم تفعيل البحث في قاعدة التشريعات عند ربط قاعدة البيانات."
+    : "يرجى كتابة موضوع البحث أولاً.";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "مِيزان | MIZAN LEGAL AI",
+  "short_name": "ميزان",
+  "description": "المنصة القانونية العراقية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102b46",
+  "theme_color": "#102b46",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
