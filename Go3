@@ -1,0 +1,86 @@
+{
+  "ruleset_metadata": {
+    "case_type": "personal_status",
+    "jurisdiction": "Republic of Iraq",
+    "version": "1.0.0",
+    "effective_date": "2026-12-13",
+    "applicable_laws": [
+      "قانون الأحوال الشخصية العراقي رقم 188 لسنة 1959 المعدل",
+      "قانون المرافعات المدنية رقم 83 لسنة 1969 المعدل",
+      "قانون الإثبات رقم 107 لسنة 1979 المعدل"
+    ]
+  },
+  "execution_pipeline": [
+    {
+      "stage": 1,
+      "stage_name": "الفحص الشكلي والاختصاص والمدد (إلزامي قبل الموضوع)",
+      "rules": [
+        {
+          "rule_id": "PS-PROC-001",
+          "title": "اختصاص محكمة الأحوال الشخصية والاختصاص المكاني",
+          "check_instruction": "تحقق من أن النزاع يندرج ضمن اختصاص محكمة الأحوال الشخصية (زواج، تفريق، نفقة، حضانة، نسب، وصاية، تركة/قسمة شرعية)، وطابق محل إقامة المدعى عليه أو محل الزوجية وفق القواعد المقررة.",
+          "required_fields": ["court_name", "governorate", "claim_subtype"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تختص محاكم الأحوال الشخصية بنظر مسائل الأحوال الشخصية وفق قانون الأحوال الشخصية وقانون المرافعات المدنية."
+        },
+        {
+          "rule_id": "PS-PROC-002",
+          "title": "الخصومة والأهلية والوكالة الخاصة",
+          "check_instruction": "تحقق من صفة وأهلية الأطراف؛ وفي دعاوى الطلاق أو التفريق أو ما يقتضي تفويضاً خاصاً، تحقق من وجود وكالة تتضمن الصلاحية الخاصة المطلوبة إن وُكل محامٍ.",
+          "required_fields": ["plaintiff_capacity", "defendant_capacity", "special_poa_check"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تستلزم بعض إجراءات ودعاوى الأحوال الشخصية وكالة خاصة صريحة أو تحققاً مباشراً من صفة الأطراف."
+        },
+        {
+          "rule_id": "PS-PROC-003",
+          "title": "المدد القانونية ومواعيد الطعن والتبليغ",
+          "check_instruction": "تحقق من تواريخ التبليغ أو صدور القرارات أو الأحكام ذات الصلة وحساب المدد القانونية للطعن أو المراجعة مع تنبيه المستخدم للتحقق من صحة التبليغ.",
+          "required_fields": ["notification_date", "filing_date"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تُراعى المدد المحددة قانوناً للطعن في قرارات وأحكام الأحوال الشخصية من تاريخ التبليغ الصحيح."
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "stage_name": "الفحص الموضوعي بحسب نوع الطلب",
+      "rules": [
+        {
+          "rule_id": "PS-SUB-001",
+          "title": "إثبات العلاقة الزوجية أو الأسرية والمستندات المؤيدة",
+          "check_instruction": "تحقق من وجود عقد الزواج المصدق أو حجة الزواج أو قيد النفوس أو المستندات المثبتة للقرابة أو النسب أو الوفاة بحسب موضوع الدعوى.",
+          "required_fields": ["marriage_or_family_proof", "claim_subtype"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تُثبت العلاقة الزوجية والوقائع المتصلة بالأحوال الشخصية بالوثائق الرسمية والأدلة المعتبرة قانوناً."
+        },
+        {
+          "rule_id": "PS-SUB-002",
+          "title": "عناصر الطلب الموضوعي (نفقة، حضانة، تفريق، تركة)",
+          "check_instruction": "حدد نوع الطلب بدقة، واستخرج الوقائع المتعلقة به (مثل: تاريخ بدء النفقة أو ترك مسكن الزوجية، عمر المحضون ومصلحته، سبب التفريق، أو عناصر التركة والورثة).",
+          "required_fields": ["claim_subtype", "key_dates", "dependents_or_heirs_info"],
+          "severity_if_missing_or_flagged": "medium",
+          "legal_hint": "تختلف شروط وأحكام كل طلب في قانون الأحوال الشخصية العراقي بحسب طبيعته ووقائعه."
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "stage_name": "فحص الأدلة والتناقضات",
+      "rules": [
+        {
+          "rule_id": "PS-EVID-001",
+          "title": "تطابق الأسماء والتواريخ والوقائع في المرفقات",
+          "check_instruction": "قارن أسماء الأطراف والأبناء والتواريخ والوقائع بين العريضة وعقد الزواج أو المستمسكات أو القرارات المرفقة وأشر لأي اختلاف أو نقص.",
+          "required_fields": ["parties_names", "all_extracted_dates", "extracted_documents"],
+          "severity_if_missing_or_flagged": "medium",
+          "legal_hint": "يجب فصل الوقائع المؤيدة بمستندات واضحة عن الوقائع غير المؤيدة أو المتعارضة."
+        }
+      ]
+    }
+  ],
+  "output_constraints": {
+    "forbid_automatic_nullity_claim": true,
+    "require_page_citation": true,
+    "unverified_law_fallback": "الحالة القانونية تحتاج تحققاً بشرياً من النص النافذ في الوقائع العراقية"
+  }
+}
