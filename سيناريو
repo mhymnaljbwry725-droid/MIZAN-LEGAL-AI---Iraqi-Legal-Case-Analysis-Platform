@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ميزان — محاكاة قاعة المحكمة</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --primary: #1b365d;
+      --accent: #b8860b;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header span { font-size: 0.9rem; opacity: 0.9; }
+    .container {
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--primary); }
+    button.active, button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .scene-box {
+      background: #f9fafb;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: none;
+      font-weight: 500;
+    }
+    .feedback.ok { display: block; background: #dcfce7; color: var(--ok); }
+    .feedback.bad { display: block; background: #fee2e2; color: var(--bad); }
+    .accessibility-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+    .caption-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border-right: 4px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .qa-list { display: grid; gap: 10px; margin-top: 12px; }
+    .qa-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      font-size: 0.95rem;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ميزان — محاكاة الجلسات والوعي القانوني</h1>
+      <span>واجهة مبسطة للمواطن والمحامي والمتدرب</span>
+    </div>
+    <div class="btn-group">
+      <button id="role-lawyer" class="active" onclick="setRole('lawyer')">مسار المحامي</button>
+      <button id="role-citizen" onclick="setRole('citizen')">مسار المواطن</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- إتاحة الوصول: الصم والبكم والترجمة النصية -->
+    <section class="card">
+      <h2>إتاحة الوصول والرسوم التوضيحية</h2>
+      <div class="accessibility-bar">
+        <label>
+          <input type="checkbox" id="deaf-mode" onchange="toggleAccessibility()" checked />
+          تفعيل وضع الصم والبكم (نص بديل وشرح بصري مبسط)
+        </label>
+        <button onclick="cycleStep()">تبديل السيناريو التالي</button>
+      </div>
+      <div id="caption-box" class="caption-box">
+        ترجمة نصية فورية: اختر مسارك (محامٍ أو مواطن) ثم اختر الرد المناسب أمام القاضي مع متابعة الرسم التوضيحي.
+      </div>
+    </section>
+
+    <!-- مشهد المحاكاة والرسم التوضيحي SVG -->
+    <section class="card">
+      <h2 id="scene-title">السيناريو الأول: الدخول والتحية أمام القاضي</h2>
+
+      <!-- رسم توضيحي مبسط بقاعة المحكمة -->
+      <div class="scene-box">
+        <svg viewBox="0 0 600 150" width="100%" height="140" role="img" aria-label="رسم توضيحي لقاعة المحكمة">
+          <rect x="180" y="12" width="240" height="36" rx="8" fill="#1b365d" />
+          <text x="300" y="35" fill="#fff" font-size="15" text-anchor="middle">منصة القضاء</text>
+
+          <line x1="300" y1="48" x2="300" y2="95" stroke="#b8860b" stroke-width="2" stroke-dasharray="5,4" />
+          <text x="310" y="76" fill="#b8860b" font-size="12">احترام النظام والكلمة</text>
+
+          <rect x="210" y="98" width="180" height="38" rx="8" fill="#e5e7eb" stroke="#1b365d" />
+          <text id="svg-role-label" x="300" y="122" fill="#1f2937" font-size="14" text-anchor="middle">موقف المحامي (وقوف واستئذان)</text>
+        </svg>
+        <p id="scene-desc" style="margin: 8px 0 0;"></p>
+      </div>
+
+      <div id="choices" class="btn-group"></div>
+      <div id="feedback" class="feedback"></div>
+    </section>
+
+    <!-- الأسئلة والأجوبة داخل المحاضرة -->
+    <section class="card">
+      <h2>الأسئلة والأجوبة داخل الجلسة</h2>
+      <input type="text" id="q-input" placeholder="اكتب سؤالك القانوني أو الإجرائي باختصار..." />
+      <button class="primary" onclick="addQuestion()">إرسال السؤال للمحاضر</button>
+      <div id="qa-list" class="qa-list">
+        <div class="qa-item"><strong>سؤال:</strong> متى أتكلم أمام القاضي إذا كنت مواطناً؟<br /><strong>إجابة موجزة:</strong> انتظر حتى يأذن لك القاضي بالكلام وأجب على قدر السؤال بوضوح.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const data = {
+      lawyer: [
+        {
+          title: "السيناريو الأول: الدخول والتحية أمام القاضي",
+          svgText: "موقف المحامي: وقوف منضبط واستئذان بالكلمة",
+          desc: "دخلت قاعة الجلسة ونودي على الدعوى. كيف تبدأ حديثك أمام هيئة المحكمة؟",
+          options: [
+            { text: "السلام عليكم سيادة القاضي، أستأذن المحكمة الموقرة في إبداء دفوعي.", ok: true, msg: "ممتاز: تحية مهنية واستئذان واضح يراعي بروتوكول الجلسة." },
+            { text: "أبدأ بعرض أوراقي فوراً وأقاطع الطرف الآخر.", ok: false, msg: "غير مناسب: المقاطعة وتجاوز الاستئذان يخالفان نظام الجلسة." }
+          ]
+        },
+        {
+          title: "السيناريو الثاني: الاستجابة لتوجيه القاضي",
+          svgText: "موقف المحامي: التركيز على النقطة المحددة",
+          desc: "وجّهك القاضي للتركيز على نقطة إجرائية محددة واختصار الشرح.",
+          options: [
+            { text: "حاضر سيادة القاضي، سأكتفي بتوضيح هذه النقطة بدقة.", ok: true, msg: "ممتاز: استجابة سريعة ومهنية تحترم إدارة القاضي للجلسة." },
+            { text: "أصرّ على قراءة كامل الملف من البداية رغم التوجيه.", ok: false, msg: "غير مناسب: الإصرار على الخروج عن التوجيه يضعف أثر الدفع." }
+          ]
+        }
+      ],
+      citizen: [
+        {
+          title: "السيناريو الأول: الدخول والكلام مع القاضي",
+          svgText: "موقف المواطن: هدوء وانتظار الإذن بالكلام",
+          desc: "دخلت أمام القاضي بصفتك مواطناً في قضيتك. ماذا تفعل قبل التحدث؟",
+          options: [
+            { text: "أقف بهدوء وأنتظر أن يأذن لي القاضي بالكلام، ثم أتحدث بوضوح واختصار.", ok: true, msg: "ممتاز: الهدوء والانتظار حتى يُؤذن لك يضمن إيصال فكرتك بوضوح." },
+            { text: "أتكلم بصوت مرتفع وأشرح كل تفاصيل حياتي منذ البداية دون توقف.", ok: false, msg: "غير مناسب: الإطالة ورفع الصوت يشتتان وضوح الوقائع المهمة." }
+          ]
+        },
+        {
+          title: "السيناريو الثاني: الاستماع لقرار أو توجيه القاضي",
+          svgText: "موقف المواطن: تدوين التوجيه وفهم الخطوة التالية",
+          desc: "أصدر القاضي توجيهاً بتقديم مستند أو تحديد موعد قادم. كيف تتصرف؟",
+          options: [
+            { text: "أستمع بانتباه، وأسأل باحترام إن احتجت لتوضيح الموعد أو المطلوب.", ok: true, msg: "ممتاز: فهم المطلوب بدقة يحميك من تفويت أي موعد إجرائي." },
+            { text: "أعترض بانفعال داخل القاعة وأغادر قبل انتهاء الجلسة.", ok: false, msg: "غير مناسب: الانفعال قد يعرضك لمخالفة نظام الجلسة ويفوّت عليك معرفة القرار." }
+          ]
+        }
+      ]
+    };
+
+    let currentRole = "lawyer";
+    let stepIndex = 0;
+
+    function setRole(role) {
+      currentRole = role;
+      stepIndex = 0;
+      document.getElementById("role-lawyer").classList.toggle("active", role === "lawyer");
+      document.getElementById("role-citizen").classList.toggle("active", role === "citizen");
+      renderScene();
+    }
+
+    function cycleStep() {
+      const list = data[currentRole];
+      stepIndex = (stepIndex + 1) % list.length;
+      renderScene();
+    }
+
+    function renderScene() {
+      const item = data[currentRole][stepIndex];
+      document.getElementById("scene-title").textContent = item.title;
+      document.getElementById("scene-desc").textContent = item.desc;
+      document.getElementById("svg-role-label").textContent = item.svgText;
+
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+
+      const choicesEl = document.getElementById("choices");
+      choicesEl.innerHTML = "";
+      item.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          fb.className = "feedback " + (opt.ok ? "ok" : "bad");
+          fb.textContent = opt.msg;
+          updateCaption(opt.msg);
+        };
+        choicesEl.appendChild(btn);
+      });
+      updateCaption(item.desc);
+    }
+
+    function updateCaption(text) {
+      const enabled = document.getElementById("deaf-mode").checked;
+      const box = document.getElementById("caption-box");
+      box.style.display = enabled ? "block" : "none";
+      if (enabled) box.textContent = "ترجمة نصية: " + text;
+    }
+
+    function toggleAccessibility() {
+      renderScene();
+    }
+
+    function addQuestion() {
+      const input = document.getElementById("q-input");
+      const val = input.value.trim();
+      if (!val) return;
+      const list = document.getElementById("qa-list");
+      const div = document.createElement("div");
+      div.className = "qa-item";
+      div.innerHTML = `<strong>سؤال:</strong> ${val}<br /><strong>إجابة موجزة:</strong> تم تسجيل سؤالك ضمن قائمة أسئلة الجلسة ليراجعها المحاضر.`;
+      list.prepend(div);
+      input.value = "";
+    }
+
+    renderScene();
+  </script>
+</body>
+</html>
