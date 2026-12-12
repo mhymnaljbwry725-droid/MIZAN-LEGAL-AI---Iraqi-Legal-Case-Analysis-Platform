@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102b46" />
+  <title>مِيزان | MIZAN LEGAL AI — المنصة القانونية العراقية</title>
+  <style>
+    :root {
+      --bg-page: #f2f5f8;
+      --bg-card: #ffffff;
+      --primary: #102b46;
+      --accent: #d6b66a;
+      --border: #dce5ed;
+      --text-main: #102b46;
+      --text-muted: #4b5d73;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Tahoma, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.7;
+      direction: rtl;
+      text-align: right;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 24px 16px;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand-subtitle {
+      margin: 8px 0 0;
+      font-size: 16px;
+      color: #dce5ed;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background-color: #eaf0f5;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background-color: #ffffff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 0 16px 32px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .module-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background-color: #fafbfd;
+    }
+
+    .module-item h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--primary);
+    }
+
+    .module-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background-color: #eaf0f5;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .disclaimer {
+      background-color: #fffdf7;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background-color: #ffffff;
+    }
+
+    @media (max-width: 600px) {
+      .brand-title {
+        font-size: 26px;
+      }
+      .card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 class="brand-title">مِيزان | MIZAN LEGAL AI</h1>
+    <p class="brand-subtitle">منصة ذكاء اصطناعي قانونية عراقية للمواطنين والمحامين والباحثين القانونيين</p>
+  </header>
+
+  <nav id="sectionNav" aria-label="أقسام المنصة">
+    <button type="button" class="nav-btn active" data-target="overview">نظرة عامة</button>
+    <button type="button" class="nav-btn" data-target="encyclopedia">الموسوعة القانونية</button>
+    <button type="button" class="nav-btn" data-target="advisor">المستشار الذكي</button>
+    <button type="button" class="nav-btn" data-target="gap-detector">كاشف الثغرات</button>
+    <button type="button" class="nav-btn" data-target="drafter">المحرر القانوني</button>
+    <button type="button" class="nav-btn" data-target="lawyers">دليل المحامين</button>
+    <button type="button" class="nav-btn" data-target="cases">إدارة القضايا</button>
+  </nav>
+
+  <main>
+    <section class="card" id="overview">
+      <h2>حالة البنية والواجهة الرئيسية (المرحلة الثانية)</h2>
+      <p>
+        تم تجهيز الواجهة العربية المتجاوبة مع الهواتف والحواسيب مع الحفاظ على جميع الملفات والجداول الموجودة مسبقاً في المشروع، وتهيئة مسار العمل للربط الآمن بقاعدة البيانات في المراحل التالية.
+      </p>
+      <div class="disclaimer">
+        <strong>تنويه قانوني مهم:</strong> توفر منصة مِيزان معلومات وتحليلات وأدوات مساعدة مستندة إلى المصادر المعتمدة، ولا تُعد تمثيلاً قانونياً أو بديلاً عن استشارة ومراجعة محامٍ مجاز ومختص.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>الأقسام الرئيسية لمنصة مِيزان</h2>
+      <div class="grid" id="modulesGrid">
+        <div class="module-item" data-module="encyclopedia">
+          <h3>1. الموسوعة القانونية العراقية</h3>
+          <p>الدستور، التشريعات النافذة، الأنظمة والقرارات، الأحكام القضائية، والاتفاقيات مع بيان حالة النفاذ والمصادر.</p>
+          <span class="status-badge">المرحلة الرابعة</span>
+        </div>
+        <div class="module-item" data-module="advisor">
+          <h3>2. المستشار القانوني الذكي</h3>
+          <p>تحليل الوقائع، بيان النصوص ذات الصلة، توضيح الحقوق والالتزامات، والتمييز بين المعلومة والرأي المراجع.</p>
+          <span class="status-badge">المرحلة الخامسة</span>
+        </div>
+        <div class="module-item" data-module="gap-detector">
+          <h3>3. كاشف الثغرات القانونية</h3>
+          <p>فحص الدعاوى واللوائح والعقود، ورصد التناقضات والنواقص والأخطاء الإجرائية دون اختلاق وقائع.</p>
+          <span class="status-badge">المرحلة السادسة</span>
+        </div>
+        <div class="module-item" data-module="drafter">
+          <h3>4. المحرر القانوني الذكي</h3>
+          <p>صياغة العقود واللوائح والدعاوى والمذكرات والإنذارات وتدقيق الصياغة وتصدير PDF وWord.</p>
+          <span class="status-badge">المرحلة السابعة</span>
+        </div>
+        <div class="module-item" data-module="lawyers">
+          <h3>5. دليل المحامين والتحقق المهني</h3>
+          <p>ملفات مهنية واختصاصات ومحاكم وتقييمات منضبطة، مع اشتراط مصدر تحقق موثوق ومحدّث قبل إظهار أي اعتماد.</p>
+          <span class="status-badge">المرحلة الثامنة</span>
+        </div>
+        <div class="module-item" data-module="cases">
+          <h3>6. إدارة القضايا والملفات</h3>
+          <p>ملف مستقل لكل قضية، حفظ المستندات، متابعة المواعيد والإجراءات، وسجل زمني بصلاحيات حماية.</p>
+          <span class="status-badge">المرحلة التاسعة</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    مِيزان | MIZAN LEGAL AI — منصة معلومات وتحليل قانوني عراقي (تُحدّث مرحلة بمرحلة)
+  </footer>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('#sectionNav .nav-btn');
+      const overviewSection = document.getElementById('overview');
+      const moduleItems = document.querySelectorAll('#modulesGrid .module-item');
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          buttons.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+
+          const target = btn.getAttribute('data-target');
+          if (target === 'overview') {
+            overviewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+
+          moduleItems.forEach(function (item) {
+            item.style.outline = item.getAttribute('data-module') === target
+              ? '2px solid #d6b66a'
+              : 'none';
+          });
+
+          const matched = document.querySelector('#modulesGrid .module-item[data-module="' + target + '"]');
+          if (matched) {
+            matched.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
