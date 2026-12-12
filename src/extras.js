@@ -98,15 +98,15 @@ const LANG_KEY = 'mizan_lang';
 const NAV = {
   ar: {
     home: 'الرئيسية والحساب', encyclopedia: 'الموسوعة القانونية', advisor: 'المستشار', gaps: 'كاشف الثغرات',
-    drafter: 'المحرر القانوني', cases: 'إدارة القضايا', lawyers: 'دليل المحامين', tools: 'أدوات ومحفوظات',
+    drafter: 'المحرر القانوني', cases: 'إدارة القضايا', lawyers: 'دليل المحامين', docscheck: 'فحص الوثائق', tools: 'أدوات ومحفوظات',
   },
   en: {
     home: 'Home & Account', encyclopedia: 'Legal Encyclopedia', advisor: 'Advisor', gaps: 'Gap Detector',
-    drafter: 'Legal Drafter', cases: 'Case Management', lawyers: 'Lawyers Directory', tools: 'Tools & Saved',
+    drafter: 'Legal Drafter', cases: 'Case Management', lawyers: 'Lawyers Directory', docscheck: 'Document Check', tools: 'Tools & Saved',
   },
   ku: {
     home: 'ماڵەوە و هەژمار', encyclopedia: 'ئینسایکلۆپیدیای یاسایی', advisor: 'ڕاوێژکار', gaps: 'دۆزەرەوەی کەلێنەکان',
-    drafter: 'نووسینی یاسایی', cases: 'بەڕێوەبردنی دۆسیەکان', lawyers: 'ڕێبەری پارێزەران', tools: 'ئامراز و پاشەکەوتکراو',
+    drafter: 'نووسینی یاسایی', cases: 'بەڕێوەبردنی دۆسیەکان', lawyers: 'ڕێبەری پارێزەران', docscheck: 'پشکنینی بەڵگەنامە', tools: 'ئامراز و پاشەکەوتکراو',
   },
 };
 

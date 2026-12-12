@@ -35,6 +35,7 @@
     <button class="nav-btn" data-target="drafter">المحرر القانوني</button>
     <button class="nav-btn" data-target="cases" data-aud="lawyer">إدارة القضايا</button>
     <button class="nav-btn" data-target="lawyers">دليل المحامين</button>
+    <button class="nav-btn" data-target="docscheck">فحص الوثائق</button>
     <button class="nav-btn" data-target="tools">أدوات ومحفوظات</button>
   </nav>
 
@@ -376,6 +377,48 @@
       </div>
     </section>
 
+    <!-- فحص الوثائق -->
+    <section class="screen hidden" id="docscheck">
+      <div class="card">
+        <h2>فحص مؤشرات التلاعب بالوثائق</h2>
+        <div class="disclaimer"><strong>اقرأ أولاً:</strong> لا يستطيع أي برنامج إثبات أن وثيقة مزوّرة أو أصلية بشكل قاطع. هذه الأداة ترصد <b>مؤشرات</b> فقط (بيانات الملف، آثار برامج التحرير، تعديل PDF بعد إنشائه، اختلاف ضغط مناطق الصورة، تناقض التواريخ). غياب المؤشرات لا يثبت الأصالة، ووجودها لا يثبت التزوير. الحكم النهائي للجهة المُصدِرة وللخبير القضائي المختص. الفحص يتم داخل جهازك ولا يُرفع أي ملف.</div>
+        <label for="dc-file">الوثيقة (صورة JPG/PNG أو ملف PDF)</label>
+        <input id="dc-file" type="file" accept="image/*,application/pdf" />
+        <label for="dc-text">النص الظاهر في الوثيقة (اختياري، لفحص التواريخ؛ يمكنك أخذه من أداة OCR في «أدوات ومحفوظات»)</label>
+        <textarea id="dc-text" style="min-height:90px"></textarea>
+        <label for="dc-orig">النسخة الأصلية للمقارنة (اختياري)</label>
+        <input id="dc-orig" type="file" />
+        <div class="actions"><button class="btn primary" id="dc-run">افحص الوثيقة</button></div>
+        <p id="dc-msg" class="status"></p>
+        <div id="dc-out" class="output"></div>
+        <div id="dc-ela-box" style="display:none">
+          <h3 style="margin-top:14px">خريطة اختلاف الضغط (ELA)</h3>
+          <p class="muted">المناطق الأكثر سطوعاً تتصرف بشكل مختلف عن باقي الصورة. النصوص والأختام والحواف الحادة تظهر ساطعة طبيعياً، فانظر هل يوجد جزء ساطع في مكان لا يُتوقع (مبلغ، اسم، تاريخ، ختم).</p>
+          <canvas id="dc-ela" style="width:100%;border-radius:8px;border:1px solid #c9d3df"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>فحص الباركود / QR</h2>
+        <p class="muted">يقرأ الباركود من صورة ويحلّل محتواه (الرابط والنطاق ومؤشرات الخداع، ورقم التحقق للباركود التجاري). قراءة الباركود لا تثبت أصالة الوثيقة؛ الأصالة تُؤكَّد من موقع الجهة المُصدِرة نفسها.</p>
+        <label for="bc-file">صورة فيها باركود أو QR</label>
+        <input id="bc-file" type="file" accept="image/*" />
+        <label for="bc-text">أو الصق محتوى الباركود / رقمه</label>
+        <input id="bc-text" dir="ltr" placeholder="https://... أو 4006381333931" />
+        <div class="actions"><button class="btn primary" id="bc-run">اقرأ وحلّل</button></div>
+        <p id="bc-msg" class="status"></p>
+        <div id="bc-out" class="output"></div>
+      </div>
+
+      <div class="card">
+        <h2>طريقة التحقق الرسمي</h2>
+        <div class="body">1- اطلب أصل الوثيقة وقارنها بالنسخة.
+2- تحقق من الجهة المُصدِرة مباشرة (رقم الوثيقة، تاريخها، اسم صاحبها) عبر قنواتها الرسمية التي تعرفها، لا عبر رقم أو رابط جاء مع الوثيقة نفسها.
+3- في القضايا: اطلب من المحكمة التحقق أو إحالة الوثيقة إلى خبير مختص (الأدلة الجنائية أو خبير قضائي).
+4- احتفظ بالملف الأصلي كما استلمته دون إعادة حفظ، وسجّل بصمته (SHA-256) من نتيجة الفحص لإثبات أنه لم يتغير.</div>
+      </div>
+    </section>
+
     <!-- دليل المحامين -->
     <section class="screen hidden" id="lawyers">
       <div class="card">
@@ -430,5 +473,6 @@
 
   <script type="module" src="./src/app.js"></script>
   <script type="module" src="./src/extras.js"></script>
+  <script type="module" src="./src/docscheck.js"></script>
 </body>
 </html>
