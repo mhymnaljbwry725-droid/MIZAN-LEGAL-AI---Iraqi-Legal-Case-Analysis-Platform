@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102b46" />
+  <title>مِيزان | MIZAN LEGAL AI — المنصة القانونية العراقية</title>
+  <style>
+    :root {
+      --bg-page: #f2f5f8;
+      --bg-card: #ffffff;
+      --primary: #102b46;
+      --accent: #d6b66a;
+      --border: #dce5ed;
+      --text-main: #102b46;
+      --text-muted: #4b5d73;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Tahoma, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.7;
+      direction: rtl;
+      text-align: right;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 24px 16px;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand-subtitle {
+      margin: 8px 0 0;
+      font-size: 16px;
+      color: #dce5ed;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background-color: #eaf0f5;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background-color: #ffffff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 0 16px 32px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .module-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background-color: #fafbfd;
+    }
+
+    .module-item h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--primary);
+    }
+
+    .module-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: Arial, Tahoma, sans-serif;
+      background-color: #ffffff;
+      color: var(--text-main);
+    }
+
+    .field-textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .status-text {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin: 10px 0;
+    }
+
+    .meta-line {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--primary);
+    }
+
+    .advisor-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background-color: #fafbfd;
+      margin-top: 14px;
+    }
+
+    .advisor-box h3 {
+      margin: 12px 0 6px;
+      font-size: 16px;
+      color: var(--primary);
+    }
+
+    .advisor-box h3:first-child {
+      margin-top: 0;
+    }
+
+    .advisor-box ul {
+      margin: 4px 0 10px;
+      padding-right: 20px;
+      font-size: 14px;
+    }
+
+    .distinction-note {
+      background-color: #fffdf7;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      margin-top: 10px;
+    }
+
+    .disclaimer {
+      background-color: #fffdf7;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background-color: #ffffff;
+    }
+
+    @media (max-width: 600px) {
+      .brand-title {
+        font-size: 26px;
+      }
+      .card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 class="brand-title">مِيزان | MIZAN LEGAL AI</h1>
+    <p class="brand-subtitle">منصة ذكاء اصطناعي قانونية عراقية للمواطنين والمحامين والباحثين القانونيين</p>
+  </header>
+
+  <nav id="sectionNav" aria-label="أقسام المنصة">
+    <button type="button" class="nav-btn active" data-target="auth-section">الحساب والربط</button>
+    <button type="button" class="nav-btn" data-target="encyclopedia-section">الموسوعة القانونية</button>
+    <button type="button" class="nav-btn" data-target="advisor-section">المستشار القانوني الذكي</button>
+    <button type="button" class="nav-btn" data-target="roadmap-section">بقية المراحل</button>
+  </nav>
+
+  <main>
+    <section class="card" id="auth-section">
+      <h2>الحساب والربط مع قاعدة البيانات (المرحلة الثالثة)</h2>
+      <p id="auth-status" class="status-text">جاري التحقق من حالة الجلسة والاتصال...</p>
+
+      <form id="auth-form" style="display: grid; gap: 10px; max-width: 420px;">
+        <input
+          type="email"
+          id="auth-email"
+          class="field-input"
+          placeholder="البريد الإلكتروني"
+          required
+        />
+        <input
+          type="password"
+          id="auth-password"
+          class="field-input"
+          placeholder="كلمة المرور"
+          required
+        />
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="submit" id="login-btn" class="nav-btn active">تسجيل الدخول</button>
+          <button type="button" id="signup-btn" class="nav-btn">إنشاء حساب</button>
+          <button type="button" id="logout-btn" class="nav-btn" style="display: none;">تسجيل الخروج</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" id="encyclopedia-section">
+      <h2>الموسوعة القانونية العراقية ومحرك البحث (المرحلة الرابعة)</h2>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px;">
+        <input
+          type="search"
+          id="law-search-input"
+          class="field-input"
+          placeholder="ابحث بالعنوان أو النص أو المصدر..."
+        />
+
+        <select id="law-category-select" class="field-select">
+          <option value="all">جميع التصنيفات</option>
+          <option value="constitution">الدستور العراقي</option>
+          <option value="laws">القوانين والتشريعات النافذة</option>
+          <option value="regulations">الأنظمة والتعليمات والقرارات</option>
+          <option value="judgments">الأحكام والمبادئ القضائية المنشورة</option>
+          <option value="cassation">القرارات التمييزية</option>
+          <option value="treaties">الاتفاقيات والمعاهدات الدولية</option>
+        </select>
+
+        <select id="law-status-select" class="field-select">
+          <option value="all">جميع حالات النفاذ</option>
+          <option value="نافذ">نافذ</option>
+          <option value="معدل">معدل</option>
+          <option value="ملغى">ملغى</option>
+        </select>
+
+        <select id="law-source-table" class="field-select">
+          <option value="قوانين">جدول: قوانين</option>
+          <option value="تعديلات_قانونية">جدول: تعديلات_قانونية</option>
+          <option value="قرارات_المحكمة">جدول: قرارات_المحكمة</option>
+          <option value="مقالات_قانونية">جدول: مقالات_قانونية</option>
+          <option value="مصادر_قانونية">جدول: مصادر_قانونية</option>
+        </select>
+      </div>
+
+      <button type="button" id="load-laws-btn" class="nav-btn active">تحديث وعرض السجلات</button>
+
+      <p id="laws-status" class="status-text">
+        اضغط «تحديث وعرض السجلات» لعرض البيانات الحقيقية المسجلة في مخطط «ميزان».
+      </p>
+
+      <div id="laws-results" class="grid"></div>
+    </section>
+
+    <section class="card" id="advisor-section">
+      <h2>المستشار القانوني الذكي (المرحلة الخامسة)</h2>
+      <p class="status-text">
+        اطرح سؤالك أو صف الوقائع القانونية بدقة مع تحديد نوع القضية ليتم تحليلها استناداً إلى السجلات المعتمدة في قاعدة بياناتك دون اختلاق نصوص أو وقائع.
+      </p>
+
+      <form id="advisor-form" style="display: grid; gap: 10px;">
+        <select id="advisor-case-type" class="field-select">
+          <option value="القضايا المدنية">القضايا المدنية</option>
+          <option value="القضايا الجزائية">القضايا الجزائية</option>
+          <option value="الأحوال الشخصية">الأحوال الشخصية</option>
+          <option value="القضايا التجارية">القضايا التجارية</option>
+          <option value="العقارات والأراضي">العقارات والأراضي</option>
+          <option value="القضايا الإدارية">القضايا الإدارية</option>
+          <option value="قضايا العمل">قضايا العمل</option>
+          <option value="قضايا التنفيذ">قضايا التنفيذ</option>
+          <option value="قضايا حقوق الإنسان">قضايا حقوق الإنسان</option>
+          <option value="القانون الدولي">القانون الدولي</option>
+        </select>
+
+        <textarea
+          id="advisor-question-input"
+          class="field-textarea"
+          placeholder="اكتب الوقائع أو الاستفسار القانوني هنا بوضوح..."
+          required
+        ></textarea>
+
+        <div>
+          <button type="submit" id="advisor-submit-btn" class="nav-btn active">تحليل السؤال والوقائع</button>
+        </div>
+      </form>
+
+      <div id="advisor-output"></div>
+    </section>
+
+    <section class="card" id="roadmap-section">
+      <h2>المراحل القادمة (تنفّذ مرحلة بمرحلة بعد الاختبار)</h2>
+      <div class="grid">
+        <div class="module-item">
+          <h3>المرحلة السادسة: كاشف الثغرات القانونية</h3>
+          <p>رصد التناقضات والنواقص والأخطاء الإجرائية في الوثائق دون اختلاق أي وقائع أو ثغرات.</p>
+        </div>
+        <div class="module-item">
+          <h3>المرحلة السابعة: المحرر القانوني الذكي</h3>
+          <p>إعداد العقود واللوائح والدعاوى والمذكرات والإنذارات وتدقيق الصياغة وتصدير PDF وWord.</p>
+        </div>
+        <div class="module-item">
+          <h3>المرحلة الثامنة والتاسعة والعاشرة</h3>
+          <p>دليل المحامين بتحقق موثوق، وإدارة القضايا والملفات بصلاحيات حماية، والاختبار الأمني والوظيفي.</p>
+        </div>
+      </div>
+
+      <div class="disclaimer" style="margin-top: 14px;">
+        <strong>تنويه مهم:</strong> توفر منصة مِيزان معلومات وتحليلات وأدوات مساعدة مستندة إلى المصادر المعتمدة، ولا تقدم تمثيلاً قانونياً ولا تحل محل المحامي المجاز.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    مِيزان | MIZAN LEGAL AI — تطوير تدريجي منضبط
+  </footer>
+
+  <script>
+    window.__MIZAN_CONFIG__ = {
+      supabaseUrl: 'https://exignegjpcqsoetwboet.supabase.co',
+      supabaseAnonKey: 'ضع_مفتاح_النشر_العام_anon_key_هنا',
+      schema: 'ميزان'
+    };
+  </script>
+
+  <script type="module">
+    import {
+      isSupabaseConfigured,
+      signInWithEmail,
+      signUpWithEmail,
+      signOutUser,
+      getCurrentSessionAndUser,
+      onAuthStateChange,
+      fetchLegalRecords
+    } from './src/lib/supabase.js';
+
+    // تنقل مبسط بين الأقسام
+    const navButtons = document.querySelectorAll('#sectionNav .nav-btn');
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        navButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-target');
+        const section = document.getElementById(targetId);
+        if (section) {
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // قسم الحساب والمصادقة (المرحلة الثالثة)
+    const statusEl = document.getElementById('auth-status');
+    const formEl = document.getElementById('auth-form');
+    const emailEl = document.getElementById('auth-email');
+    const passwordEl = document.getElementById('auth-password');
+    const signupBtn = document.getElementById('signup-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    function updateAuthUI(user) {
+      if (!isSupabaseConfigured) {
+        statusEl.textContent = 'يرجى وضع مفتاح النشر العام (anon key) داخل window.__MIZAN_CONFIG__ في index.html.';
+        return;
+      }
+      if (user) {
+        statusEl.textContent = 'مسجل الدخول باسم: ' + (user.email || user.id);
+        logoutBtn.style.display = 'inline-block';
+      } else {
+        statusEl.textContent = 'جاهز للربط — غير مسجل الدخول حالياً.';
+        logoutBtn.style.display = 'none';
+      }
+    }
+
+    const { user: initialUser } = await getCurrentSessionAndUser();
+    updateAuthUI(initialUser);
+    onAuthStateChange((_event, session) => {
+      updateAuthUI(session?.user || null);
+    });
+
+    formEl?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await signInWithEmail(emailEl.value.trim(), passwordEl.value);
+      statusEl.textContent = error ? ('خطأ في الدخول: ' + error.message) : 'تم تسجيل الدخول بنجاح.';
+    });
+
+    signupBtn?.addEventListener('click', async () => {
+      const { error } = await signUpWithEmail(emailEl.value.trim(), passwordEl.value);
+      statusEl.textContent = error
+        ? ('خطأ في إنشاء الحساب: ' + error.message)
+        : 'تم إرسال طلب إنشاء الحساب بنجاح.';
+    });
+
+    logoutBtn?.addEventListener('click', async () => {
+      const { error } = await signOutUser();
+      statusEl.textContent = error ? ('خطأ في الخروج: ' + error.message) : 'تم تسجيل الخروج.';
+    });
+
+    // قسم الموسوعة القانونية (المرحلة الرابعة)
+    const searchInput = document.getElementById('law-search-input');
+    const categorySelect = document.getElementById('law-category-select');
+    const statusSelect = document.getElementById('law-status-select');
+    const sourceTableSelect = document.getElementById('law-source-table');
+    const loadLawsBtn = document.getElementById('load-laws-btn');
+    const lawsStatusEl = document.getElementById('laws-status');
+    const lawsResultsEl = document.getElementById('laws-results');
+
+    let recordsCache = [];
+
+    function cleanVal(v) {
+      return (v ?? '').toString().trim();
+    }
+
+    function pickField(row, keys) {
+      for (const k of keys) {
+        if (row && row[k] !== undefined && row[k] !== null && cleanVal(row[k]) !== '') {
+          return cleanVal(row[k]);
+        }
+      }
+      return '';
+    }
+
+    function renderLaws() {
+      const q = cleanVal(searchInput?.value).toLowerCase();
+      const cat = categorySelect?.value || 'all';
+      const st = statusSelect?.value || 'all';
+      const currentTable = sourceTableSelect?.value || 'قوانين';
+
+      const filtered = recordsCache.filter((row) => {
+        const title = pickField(row, ['العنوان', 'title', 'name', 'اسم_القانون']);
+        const text = pickField(row, ['النص', 'الملخص', 'content', 'summary', 'المادة']);
+        const source = pickField(row, ['المصدر', 'source', 'المرجع', 'الجريدة_الرسمية']);
+        const issueDate = pickField(row, ['تاريخ_التشريع', 'التاريخ', 'issue_date', 'date', 'created_at']);
+        const lawStatus = pickField(row, ['حالة_النفاذ', 'الحالة', 'status']);
+        const category = pickField(row, ['التصنيف', 'النوع', 'category', 'type']);
+
+        const matchSearch = !q || [title, text, source, issueDate, lawStatus, category].join(' ').toLowerCase().includes(q);
+        const matchCategory =
+          cat === 'all' ||
+          category.toLowerCase().includes(cat.toLowerCase()) ||
+          (cat === 'constitution' && (title.includes('دستور') || category.includes('دستور'))) ||
+          (cat === 'laws' && (category.includes('قانون') || currentTable === 'قوانين')) ||
+          (cat === 'regulations' && (category.includes('نظام') || category.includes('تعليمات') || category.includes('قرار'))) ||
+          (cat === 'judgments' && (category.includes('حكم') || category.includes('قضائ') || currentTable === 'قرارات_المحكمة')) ||
+          (cat === 'cassation' && (category.includes('تمييز') || title.includes('تمييز'))) ||
+          (cat === 'treaties' && (category.includes('اتفاق') || category.includes('معاهد') || category.includes('دولي')));
+
+        const matchStatus = st === 'all' || lawStatus.includes(st);
+        return matchSearch && matchCategory && matchStatus;
+      });
+
+      lawsResultsEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        lawsResultsEl.innerHTML =
+          '<div class="module-item"><h3>لا توجد سجلات معروضة حالياً</h3><p>الجدول قد يكون فارغاً بانتظار إدخال النصوص القانونية الحقيقية الموثقة، أو لا يطابق البحث سجلات حالية.</p></div>';
+        return;
+      }
+
+      filtered.forEach((row) => {
+        const title = pickField(row, ['العنوان', 'title', 'name', 'اسم_القانون']) || ('سجل #' + (row.id ?? ''));
+        const body = pickField(row, ['الملخص', 'النص', 'content', 'summary', 'المادة']);
+        const source = pickField(row, ['المصدر', 'source', 'المرجع']) || 'غير محدد';
+        const issueDate = pickField(row, ['تاريخ_التشريع', 'التاريخ', 'issue_date', 'date', 'created_at']) || 'غير محدد';
+        const lawStatus = pickField(row, ['حالة_النفاذ', 'الحالة', 'status']) || 'غير محددة';
+
+        const card = document.createElement('div');
+        card.className = 'module-item';
+        card.innerHTML = `
+          <h3>${title}</h3>
+          <p>${body ? body.slice(0, 220) + (body.length > 220 ? '...' : '') : 'لا يوجد نص مسجل في هذا السجل.'}</p>
+          <div class="meta-line">
+            <strong>المصدر:</strong> ${source} |
+            <strong>التاريخ:</strong> ${issueDate} |
+            <strong>حالة النفاذ:</strong> ${lawStatus}
+          </div>
+        `;
+        lawsResultsEl.appendChild(card);
+      });
+    }
+
+    async function loadLaws() {
+      const table = sourceTableSelect?.value || 'قوانين';
+      lawsStatusEl.textContent = 'جاري جلب السجلات من جدول "' + table + '"...';
+      const { data, error } = await fetchLegalRecords(table);
+      if (error) {
+        lawsStatusEl.textContent =
+          'تعذّر جلب السجلات (' + error.message + '). تأكد من إتاحة مخطط "ميزان" في Data API وسياسات RLS في Supabase.';
+        recordsCache = [];
+        renderLaws();
+        return;
+      }
+      recordsCache = data;
+      lawsStatusEl.textContent = 'عدد السجلات المسترجعة من "' + table + '": ' + data.length;
+      renderLaws();
+    }
+
+    loadLawsBtn?.addEventListener('click', loadLaws);
+    sourceTableSelect?.addEventListener('change', loadLaws);
+    searchInput?.addEventListener('input', renderLaws);
+    categorySelect?.addEventListener('change', renderLaws);
+    statusSelect?.addEventListener('change', renderLaws);
+
+    // قسم المستشار القانوني الذكي (المرحلة الخامسة)
+    const advisorForm = document.getElementById('advisor-form');
+    const advisorCaseType = document.getElementById('advisor-case-type');
+    const advisorQuestionInput = document.getElementById('advisor-question-input');
+    const advisorOutput = document.getElementById('advisor-output');
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function findMatchingRecords(queryText) {
+      const words = queryText
+        .toLowerCase()
+        .split(/[\s،,.;:!?()[\]{}"']+/)
+        .map((w) => w.trim())
+        .filter((w) => w.length >= 3);
+
+      if (recordsCache.length === 0 || words.length === 0) return [];
+
+      return recordsCache.filter((row) => {
+        const hay = Object.values(row || {})
+          .map((v) => (v ?? '').toString().toLowerCase())
+          .join(' ');
+        return words.some((w) => hay.includes(w));
+      }).slice(0, 5);
+    }
+
+    advisorForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const caseType = advisorCaseType?.value || 'القضايا المدنية';
+      const question = cleanVal(advisorQuestionInput?.value);
+      if (!question) return;
+
+      const matched = findMatchingRecords(question);
+
+      const matchedHtml = matched.length > 0
+        ? '<ul>' + matched.map((row) => {
+            const title = pickField(row, ['العنوان', 'title', 'name', 'اسم_القانون']) || ('سجل #' + (row.id ?? ''));
+            const source = pickField(row, ['المصدر', 'source', 'المرجع']) || 'مصدر مسجل في قاعدة البيانات';
+            const issueDate = pickField(row, ['تاريخ_التشريع', 'التاريخ', 'issue_date', 'date']) || 'غير محدد';
+            const lawStatus = pickField(row, ['حالة_النفاذ', 'الحالة', 'status']) || 'غير محددة';
+            return `<li><strong>${escapeHtml(title)}</strong> — المصدر: ${escapeHtml(source)} | التاريخ: ${escapeHtml(issueDate)} | حالة النفاذ: ${escapeHtml(lawStatus)}</li>`;
+          }).join('') + '</ul>'
+        : '<p class="status-text">لم يتم العثور على نصوص مطابقة في السجلات المحمّلة حالياً من قاعدة البيانات؛ لن يتم اختلاق أي نص أو مادة قانونية غير موجودة.</p>';
+
+      advisorOutput.innerHTML = `
+        <div class="advisor-box">
+          <h3>1. تحليل الوقائع والنوع القانوني</h3>
+          <ul>
+            <li><strong>نوع القضية المحدد:</strong> ${escapeHtml(caseType)}</li>
+            <li><strong>الوقائع الواردة في السؤال:</strong> ${escapeHtml(question)}</li>
+          </ul>
+
+          <h3>2. النصوص والمصادر ذات الصلة من قاعدة البيانات</h3>
+          ${matchedHtml}
+
+          <h3>3. الحقوق والالتزامات والإجراءات المحتملة (إرشادي عام)</h3>
+          <ul>
+            <li>توثيق كافة الوقائع والمستندات والعقود أو المراسلات أو الإشعارات المرتبطة بالواقعة وحفظ تواريخها بدقة.</li>
+            <li>التحقق من المواعيد والمدد القانونية أو الإجرائية السارية في نوع النزاع (${escapeHtml(caseType)}) قبل اتخاذ أي خطوة رسمية.</li>
+            <li>تحديد الجهة المختصة أو الإجراء المناسب (صلح، إنذار، مراجعة دائرة مختصة، أو إقامة دعوى) بحسب معطيات الملف الواقعي والمستندات الرسمية.</li>
+          </ul>
+
+          <div class="distinction-note">
+            <strong>التمييز بين المعلومة القانونية والرأي الذي يحتاج مراجعة محامٍ:</strong> ما ورد أعلاه يمثل تنظيماً إرشادياً للمعلومات والوقائع ولا يُعد رأياً قانونياً ملزماً أو تقديراً لحالة ملف بعينه، كما أن المنصة لا تقدم تمثيلاً قانونياً ولا تحل محل المحامي المجاز. يُنصح بعرض كامل المستندات على محامٍ مختص لمراجعة التفاصيل وتقدير الموقف القانوني بدقة.
+          </div>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>
