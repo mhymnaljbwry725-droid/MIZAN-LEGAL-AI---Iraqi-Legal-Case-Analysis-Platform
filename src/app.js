@@ -9,9 +9,13 @@ import {
   onAuthStateChange,
   fetchLegalRecords,
   fetchAllLegalRecords,
+  insertRecords,
 } from './lib/supabase.js';
 import { TEMPLATES } from './templates.js';
 import { analyzeDocument } from './gaps.js';
+import { GLOSSARY } from './glossary.js';
+import { diffWords } from './diff.js';
+import { CHECKLISTS } from './checklists.js';
 import { esc, norm, tokenize, pickField } from './lib/text.js';
 
 const $ = (s) => document.querySelector(s);
@@ -312,6 +316,41 @@ function saveCases(list) {
   try { localStorage.setItem(CASES_KEY, JSON.stringify(list)); }
   catch { alert('تعذّر الحفظ في هذا المتصفح.'); }
 }
+function icsEscape(s) {
+  return String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+function makeIcs(c) {
+  const [y, m, d] = c.hearing.split('-').map(Number);
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (dt) => dt.getFullYear() + pad(dt.getMonth() + 1) + pad(dt.getDate());
+  const start = new Date(y, m - 1, d);
+  const end = new Date(y, m - 1, d + 1);
+  const now = new Date();
+  const stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' +
+    pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MIZAN//AR//', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:' + c.id + '@mizan',
+    'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + ymd(start),
+    'DTEND;VALUE=DATE:' + ymd(end),
+    'SUMMARY:' + icsEscape('مرافعة: ' + c.title),
+    'DESCRIPTION:' + icsEscape('رقم القضية: ' + (c.number || '—') + '\nالمحكمة: ' + (c.court || '—')),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('غداً: ' + c.title), 'TRIGGER:-P1D', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n');
+}
+function download(name, mime, content) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 function renderCases() {
   const list = loadCases().sort((a, b) => (a.hearing || '9999').localeCompare(b.hearing || '9999'));
   const box = $('#cases-list');
@@ -326,15 +365,47 @@ function renderCases() {
       const txt = days < 0 ? 'فات الموعد' : days === 0 ? 'اليوم' : 'بعد ' + days + ' يوم';
       hearing = `<div class="meta"><b>المرافعة:</b> ${esc(c.hearing)} <span class="badge ${cls}">${txt}</span></div>`;
     }
+    const log = (c.log || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const logHtml = log.map((x, i) =>
+      `<div class="log-entry"><span><b>${esc(x.date || '—')}</b> — ${esc(x.text)}</span><button data-i="${i}" class="lg-del" title="حذف">✕</button></div>`
+    ).join('');
     const el = document.createElement('div');
     el.className = 'item';
     el.innerHTML = `<h3>${esc(c.title)} <span class="badge">${esc(c.status)}</span></h3>
       <div class="meta">رقم: ${esc(c.number || '—')} | المحكمة: ${esc(c.court || '—')}</div>
       ${hearing}
       <div class="body">${esc(c.notes || '')}</div>
-      <div class="actions"><button class="btn danger" data-id="${esc(c.id)}">حذف</button></div>`;
-    el.querySelector('button').addEventListener('click', () => {
+      <div class="meta" style="margin-top:10px"><b>سجل الجلسات والإجراءات:</b></div>
+      <div>${logHtml || '<div class="meta">لا توجد إدخالات.</div>'}</div>
+      <div class="row" style="margin-top:8px">
+        <input type="date" class="lg-date" />
+        <input class="lg-text" placeholder="إجراء أو قرار الجلسة" />
+      </div>
+      <div class="actions">
+        <button class="btn lg-add">إضافة للسجل</button>
+        ${c.hearing ? '<button class="btn lg-ics">📅 تذكير بالتقويم</button>' : ''}
+        <button class="btn danger del">حذف القضية</button>
+      </div>`;
+    const mutate = (fn) => {
+      const all = loadCases();
+      const t = all.find((x) => x.id === c.id);
+      if (t) { fn(t); saveCases(all); renderCases(); }
+    };
+    el.querySelector('.del').addEventListener('click', () => {
       if (confirm('حذف هذه القضية؟')) { saveCases(loadCases().filter((x) => x.id !== c.id)); renderCases(); }
+    });
+    el.querySelector('.lg-add').addEventListener('click', () => {
+      const text = el.querySelector('.lg-text').value.trim();
+      if (!text) return;
+      const date = el.querySelector('.lg-date').value;
+      mutate((t) => { t.log = (t.log || []).concat({ date, text }); });
+    });
+    el.querySelectorAll('.lg-del').forEach((b) => b.addEventListener('click', () => {
+      const entry = log[Number(b.dataset.i)];
+      mutate((t) => { t.log = (t.log || []).filter((x) => !(x.date === entry.date && x.text === entry.text)); });
+    }));
+    el.querySelector('.lg-ics')?.addEventListener('click', () => {
+      download('mizan-hearing-' + c.hearing + '.ics', 'text/calendar;charset=utf-8', makeIcs(c));
     });
     box.appendChild(el);
   });
@@ -350,6 +421,7 @@ $('#case-form').addEventListener('submit', (e) => {
     hearing: $('#case-hearing').value,
     status: $('#case-status').value,
     notes: $('#case-notes').value.trim(),
+    log: [],
   });
   saveCases(list);
   e.target.reset();
@@ -376,6 +448,7 @@ $('#cases-import').addEventListener('change', async (e) => {
       incoming.filter((c) => c && c.id && c.title && !have.has(c.id)).map((c) => ({
         id: String(c.id), title: String(c.title), number: String(c.number || ''), court: String(c.court || ''),
         hearing: String(c.hearing || ''), status: String(c.status || 'جارية'), notes: String(c.notes || ''),
+        log: Array.isArray(c.log) ? c.log.filter((x) => x && x.text).map((x) => ({ date: String(x.date || ''), text: String(x.text) })) : [],
       }))
     );
     saveCases(merged);
@@ -457,3 +530,116 @@ $('#theme-btn').addEventListener('click', () => {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+/* ---------- قوائم المستندات ---------- */
+const CK_KEY = 'mizan_checklists_v1';
+function loadCk() {
+  try { return JSON.parse(localStorage.getItem(CK_KEY) || '{}'); } catch { return {}; }
+}
+const ckSelect = $('#ck-type');
+Object.keys(CHECKLISTS).forEach((k) => {
+  const o = document.createElement('option');
+  o.value = k; o.textContent = k;
+  ckSelect.appendChild(o);
+});
+function renderChecklist() {
+  const type = ckSelect.value;
+  const state = loadCk();
+  const done = state[type] || [];
+  const box = $('#ck-list');
+  box.innerHTML = '';
+  CHECKLISTS[type].forEach((item, i) => {
+    const row = document.createElement('label');
+    row.className = 'check';
+    row.innerHTML = `<input type="checkbox" ${done.includes(i) ? 'checked' : ''} /><span>${esc(item)}</span>`;
+    row.querySelector('input').addEventListener('change', (e) => {
+      const s = loadCk();
+      const cur = new Set(s[type] || []);
+      e.target.checked ? cur.add(i) : cur.delete(i);
+      s[type] = [...cur];
+      try { localStorage.setItem(CK_KEY, JSON.stringify(s)); } catch {}
+      renderProgress();
+    });
+    box.appendChild(row);
+  });
+  renderProgress();
+}
+function renderProgress() {
+  const type = ckSelect.value;
+  const total = CHECKLISTS[type].length;
+  const n = (loadCk()[type] || []).length;
+  let p = $('#ck-progress');
+  if (!p) {
+    p = document.createElement('div');
+    p.id = 'ck-progress';
+    p.className = 'status';
+    $('#ck-list').after(p);
+  }
+  p.textContent = 'المنجز: ' + n + ' من ' + total;
+}
+ckSelect.addEventListener('change', renderChecklist);
+renderChecklist();
+
+/* ---------- مقارنة النصوص ---------- */
+$('#cmp-run').addEventListener('click', () => {
+  const out = $('#cmp-out');
+  const a = $('#cmp-a').value;
+  const b = $('#cmp-b').value;
+  if (!a.trim() || !b.trim()) { out.innerHTML = '<div class="item">أدخل النصين للمقارنة.</div>'; return; }
+  const res = diffWords(a, b);
+  if (res.error) { out.innerHTML = `<div class="item">${esc(res.error)}</div>`; return; }
+  const add = res.ops.filter((o) => o.t === 'add').length;
+  const del = res.ops.filter((o) => o.t === 'del').length;
+  const html = res.ops.map((o) =>
+    o.t === 'add' ? `<ins>${esc(o.w)}</ins>` : o.t === 'del' ? `<del>${esc(o.w)}</del>` : esc(o.w)
+  ).join(' ');
+  out.innerHTML = `<div class="status">مضاف: ${add} كلمة | محذوف: ${del} كلمة</div><div class="item diff">${html}</div>`;
+});
+
+/* ---------- القاموس ---------- */
+function renderGlossary() {
+  const q = norm($('#gl-search').value.trim());
+  const box = $('#gl-list');
+  box.innerHTML = '';
+  const list = GLOSSARY.filter(([t, d]) => !q || norm(t + ' ' + d).includes(q));
+  if (!list.length) { box.innerHTML = '<div class="item">لا يوجد مصطلح مطابق.</div>'; return; }
+  list.forEach(([t, d]) => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `<h3>${esc(t)}</h3><div class="body">${esc(d)}</div>`;
+    box.appendChild(el);
+  });
+}
+$('#gl-search').addEventListener('input', renderGlossary);
+renderGlossary();
+
+/* ---------- إضافة سجلات للموسوعة ---------- */
+const adMsg = $('#ad-msg');
+async function doInsert(rows) {
+  adMsg.textContent = 'جاري الإضافة...';
+  const { error } = await insertRecords($('#ad-table').value, rows);
+  adMsg.textContent = error
+    ? 'تعذّرت الإضافة: ' + error.message
+    : 'تمت إضافة ' + rows.length + ' سجل. افتح الموسوعة واضغط «عرض / تحديث» لرؤيتها.';
+  return !error;
+}
+$('#ad-add').addEventListener('click', async () => {
+  const title = $('#ad-title').value.trim();
+  const body = $('#ad-body').value.trim();
+  if (!title || !body) { adMsg.textContent = 'العنوان والنص مطلوبان.'; return; }
+  const row = { 'العنوان': title, 'النص': body, 'حالة_النفاذ': $('#ad-status').value };
+  const source = $('#ad-source').value.trim();
+  const date = $('#ad-date').value;
+  if (source) row['المصدر'] = source;
+  if (date) row['تاريخ_التشريع'] = date;
+  if (await doInsert([row])) { $('#ad-title').value = ''; $('#ad-body').value = ''; }
+});
+$('#ad-import').addEventListener('click', async () => {
+  let rows;
+  try { rows = JSON.parse($('#ad-json').value); } catch { adMsg.textContent = 'صيغة JSON غير صحيحة.'; return; }
+  if (!Array.isArray(rows) || !rows.every((r) => r && typeof r === 'object' && !Array.isArray(r))) {
+    adMsg.textContent = 'يجب أن تكون الدفعة مصفوفة كائنات.';
+    return;
+  }
+  if (await doInsert(rows)) $('#ad-json').value = '';
+});

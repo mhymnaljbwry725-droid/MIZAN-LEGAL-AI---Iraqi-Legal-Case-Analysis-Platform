@@ -1,6 +1,6 @@
-const CACHE = 'mizan-v1';
+const CACHE = 'mizan-v2';
 const SHELL = ['./', './index.html', './src/styles.css', './src/app.js', './src/gaps.js', './src/templates.js',
-  './src/lib/text.js', './src/lib/supabase.js', './manifest.webmanifest', './icon.svg'];
+  './src/lib/text.js', './src/glossary.js', './src/diff.js', './src/checklists.js', './src/lib/supabase.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));

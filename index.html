@@ -205,6 +205,62 @@
         <p class="muted">اضغط ⭐ على أي سجل في الموسوعة أو المستشار ليُحفظ هنا على جهازك.</p>
         <div id="bookmarks" class="grid"></div>
       </div>
+
+      <div class="card">
+        <h2>قوائم المستندات المطلوبة</h2>
+        <p class="muted">قوائم استرشادية، والمطلوب الفعلي يختلف حسب المحكمة والقضية. تُحفظ علامات الإنجاز على جهازك.</p>
+        <select id="ck-type"></select>
+        <div id="ck-list" class="output"></div>
+      </div>
+
+      <div class="card">
+        <h2>مقارنة نسختين من نص</h2>
+        <p class="muted">مفيدة لمعرفة ما تغيّر بين مسودتين لعقد أو لائحة. الأخضر = مضاف، الأحمر = محذوف.</p>
+        <label for="cmp-a">النص الأول (القديم)</label>
+        <textarea id="cmp-a"></textarea>
+        <label for="cmp-b">النص الثاني (الجديد)</label>
+        <textarea id="cmp-b"></textarea>
+        <div class="actions"><button class="btn primary" id="cmp-run">قارن</button></div>
+        <div id="cmp-out" class="output"></div>
+      </div>
+
+      <div class="card">
+        <h2>القاموس القانوني</h2>
+        <input type="search" id="gl-search" placeholder="ابحث عن مصطلح..." />
+        <div id="gl-list" class="output"></div>
+        <div class="disclaimer">تعريفات مبسطة للتوضيح العام وليست نصاً تشريعياً.</div>
+      </div>
+
+      <div class="card">
+        <h2>إضافة سجلات إلى الموسوعة</h2>
+        <p class="muted">تتطلب تسجيل الدخول وسياسة RLS تسمح بالإضافة. أسماء الأعمدة المستخدمة: العنوان، النص، المصدر، تاريخ_التشريع، حالة_النفاذ. إن اختلفت أعمدة جدولك فسيظهر خطأ Supabase كما هو.</p>
+        <div class="row">
+          <select id="ad-table">
+            <option value="قوانين">قوانين</option>
+            <option value="تعديلات_قانونية">تعديلات قانونية</option>
+            <option value="قرارات_المحكمة">قرارات المحكمة</option>
+            <option value="مقالات_قانونية">مقالات قانونية</option>
+            <option value="مصادر_قانونية">مصادر قانونية</option>
+          </select>
+          <select id="ad-status">
+            <option value="نافذ">نافذ</option>
+            <option value="معدل">معدل</option>
+            <option value="ملغى">ملغى</option>
+          </select>
+        </div>
+        <input id="ad-title" placeholder="العنوان (مثال: قانون المرافعات المدنية رقم 83 لسنة 1969)" />
+        <label for="ad-body">النص</label>
+        <textarea id="ad-body"></textarea>
+        <div class="row">
+          <input id="ad-source" placeholder="المصدر (الجريدة الرسمية / الموقع)" />
+          <input id="ad-date" type="date" />
+        </div>
+        <div class="actions"><button class="btn primary" id="ad-add">إضافة سجل</button></div>
+        <label for="ad-json">أو إضافة دفعة بصيغة JSON (مصفوفة كائنات)</label>
+        <textarea id="ad-json" dir="ltr" placeholder='[{"العنوان":"...","النص":"...","المصدر":"...","حالة_النفاذ":"نافذ"}]'></textarea>
+        <div class="actions"><button class="btn" id="ad-import">إضافة الدفعة</button></div>
+        <p id="ad-msg" class="status"></p>
+      </div>
     </section>
   </main>
 

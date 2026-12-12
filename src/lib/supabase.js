@@ -160,3 +160,23 @@ export async function fetchAllLegalRecords() {
   );
   return results;
 }
+
+/**
+ * إضافة سجلات إلى جدول في مخطط "ميزان". تتطلب تسجيل الدخول وسياسة RLS تسمح بالإضافة.
+ * أسماء الأعمدة تُستعمل كما هي، ويُعاد خطأ Supabase كما هو إن لم تطابق أعمدة الجدول.
+ */
+export async function insertRecords(tableName, rows) {
+  try {
+    const c = await getClient();
+    if (!c) return { error: NOT_CONFIGURED };
+    if (!ALLOWED_TABLES.includes(tableName)) return { error: new Error('جدول غير مسموح.') };
+    if (!Array.isArray(rows) || !rows.length) return { error: new Error('لا توجد سجلات للإضافة.') };
+    if (rows.length > 200) return { error: new Error('الحد الأقصى 200 سجل في المرة الواحدة.') };
+    const { data } = await c.auth.getSession();
+    if (!data?.session) return { error: new Error('سجّل الدخول أولاً من صفحة «الرئيسية والحساب».') };
+    const { error } = await c.from(tableName).insert(rows);
+    return { error: error || null };
+  } catch (e) {
+    return { error: e };
+  }
+}

@@ -159,3 +159,12 @@ footer {
 [data-theme="dark"] .disclaimer { background:#2a2614; color:#e6edf5; }
 [data-theme="dark"] .badge { background:#2a4058; color:#e6edf5; }
 [data-theme="dark"] .badge.ok { background:#1d4a31; } [data-theme="dark"] .badge.warn { background:#5a4413; } [data-theme="dark"] .badge.bad { background:#5c1f1a; }
+
+.diff { line-height: 2.2; font-size: 15px; }
+.diff ins { background: #e3f4ea; text-decoration: none; border-radius: 3px; padding: 0 2px; }
+.diff del { background: #fde8e6; border-radius: 3px; padding: 0 2px; }
+[data-theme="dark"] .diff ins { background: #1d4a31; } [data-theme="dark"] .diff del { background: #5c1f1a; }
+.log-entry { font-size: 13px; border-top: 1px dashed var(--border); padding: 4px 0; display: flex; gap: 8px; justify-content: space-between; }
+.log-entry button { background: none; border: 0; color: var(--bad); cursor: pointer; font-size: 14px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.check input { width: auto; margin-top: 6px; }
