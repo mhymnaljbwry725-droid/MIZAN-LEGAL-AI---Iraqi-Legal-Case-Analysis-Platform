@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ميزان — المحاضرات المدعومة ومحاكاة الجلسات</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #173259;
+      --secondary: #0f766e;
+      --accent: #b45309;
+      --text: #1e293b;
+      --muted: #64748b;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --border: #e2e8f0;
+      --soft: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), #23497d);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    header p { margin: 2px 0 0; font-size: 0.9rem; opacity: 0.9; }
+    .container {
+      max-width: 1060px;
+      margin: 22px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: var(--primary);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e6fffa;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 0.96rem;
+      border-radius: 10px;
+    }
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--primary); }
+    button.active, button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.secondary {
+      background: var(--secondary);
+      color: #fff;
+      border-color: var(--secondary);
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .ai-box, .scene-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .caption {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border-right: 4px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+    .stat span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .feedback, .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.ok, .msg { display: block; background: #ecfdf5; color: var(--ok); }
+    .feedback.bad { display: block; background: #fee2e2; color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ميزان — المنصة القانونية المدعومة للطلاب والمحاضرين والمواطنين</h1>
+      <p>محاضرات مدعومة + شرح بصري ذكي + محاكاة جلسات + دعم الصم والبكم</p>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.92rem;">
+      <input type="checkbox" id="deaf-support" checked onchange="renderAll()" />
+      وضع الصم والبكم والنص الواضح
+    </label>
+  </header>
+
+  <main class="container">
+    <!-- 1. المحاضرات والشرح الذكي بالرسوم -->
+    <section class="card">
+      <span class="badge">المحاضرات والشرح البصري بالذكاء الاصطناعي</span>
+      <h2>اختر المحاضرة أو أضف درساً جديداً للمحاضر</h2>
+      <select id="lecture-select" onchange="renderAll()">
+        <option value="0">1. أركان العقد وشروط صحته — د. منصور (قانون مدني)</option>
+        <option value="1">2. إجراءات التقاضي والدفوع الشكلية — أ. سارة (قانون المرافعات)</option>
+        <option value="2">3. حقوق المتهم وضمانات المحاكمة العادلة — قاضي متقاعد (قانون جزائي)</option>
+      </select>
+
+      <div class="ai-box">
+        <h3 id="lec-title" style="margin:0 0 6px;color:var(--primary);"></h3>
+        <p id="lec-meta" style="margin:0 0 10px;color:var(--muted);font-size:0.9rem;"></p>
+
+        <svg viewBox="0 0 640 125" width="100%" height="115" role="img" aria-label="رسم توضيحي للمادة القانونية">
+          <rect x="20" y="22" width="180" height="76" rx="10" fill="#173259" />
+          <text x="110" y="53" fill="#fff" font-size="13" text-anchor="middle">النص القانوني</text>
+          <text id="svg-step1" x="110" y="76" fill="#cbd5e1" font-size="11" text-anchor="middle">القاعدة الأساسية</text>
+
+          <line x1="205" y1="60" x2="235" y2="60" stroke="#0f766e" stroke-width="3" />
+
+          <rect x="240" y="22" width="180" height="76" rx="10" fill="#0f766e" />
+          <text x="330" y="53" fill="#fff" font-size="13" text-anchor="middle">توضيح الذكاء الاصطناعي</text>
+          <text id="svg-step2" x="330" y="76" fill="#ccfbf1" font-size="11" text-anchor="middle">مثال عملي مبسط</text>
+
+          <line x1="425" y1="60" x2="455" y2="60" stroke="#b45309" stroke-width="3" />
+
+          <rect x="460" y="22" width="160" height="76" rx="10" fill="#b45309" />
+          <text x="540" y="53" fill="#fff" font-size="13" text-anchor="middle">تطبيق الطالب</text>
+          <text id="svg-step3" x="540" y="76" fill="#fef3c7" font-size="11" text-anchor="middle">خلاصة وتطبيق</text>
+        </svg>
+
+        <p id="ai-explanation" style="margin:10px 0 0;"></p>
+        <div id="caption-output" class="caption"></div>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary style="cursor:pointer;font-weight:700;color:var(--secondary);">إضافة محاضرة جديدة وتوليد شرح ورسم توضيحي سريع</summary>
+        <div style="margin-top:10px;">
+          <input type="text" id="new-lec-title" placeholder="عنوان المحاضرة (مثال: شروط صحة الإقرار)" />
+          <input type="text" id="new-lec-author" placeholder="اسم المحاضر وتخصصه (مثال: د. أحمد — قانون الإثبات)" />
+          <textarea id="new-lec-notes" rows="2" placeholder="اكتب ملخص الفكرة أو المادة القانونية..."></textarea>
+          <button class="secondary" onclick="addCustomLecture()">إضافة المحاضرة وتحديث الرسم</button>
+        </div>
+      </details>
+    </section>
+
+    <div class="grid-2">
+      <!-- 2. دعم الطلاب -->
+      <section class="card">
+        <span class="badge">دعم الطلاب وتمكين المشاركة</span>
+        <h2>تسجيل الطالب مع دعم المنح</h2>
+        <p style="margin-top:0;color:var(--muted);font-size:0.93rem;">
+          رسوم المحاضرة: <strong id="course-price"></strong> — يدعم الصندوق الطلاب لتسهيل مشاركة الجميع.
+        </p>
+
+        <label for="student-tier">اختر مستوى الدعم للطالب:</label>
+        <select id="student-tier" onchange="calcStudentEnrollment()">
+          <option value="1">مشاركة كاملة (100%)</option>
+          <option value="0.5">دعم جزئي للطالب (الطالب 50% والصندوق 50%)</option>
+          <option value="0">منحة دعم كامل للطالب (مغطاة من صندوق الدعم)</option>
+        </select>
+
+        <input type="text" id="student-name" placeholder="اسم الطالب (اختياري)" />
+        <button class="secondary" onclick="enrollStudent()">تأكيد تسجيل الطالب</button>
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="student-pays">0</strong>
+            <span>يدفعه الطالب</span>
+          </div>
+          <div class="stat">
+            <strong id="fund-covers">0</strong>
+            <span>دعم الصندوق</span>
+          </div>
+        </div>
+        <div id="enroll-msg" class="msg"></div>
+      </section>
+
+      <!-- 3. توزيع الأرباح والدعم -->
+      <section class="card">
+        <span class="badge">حفظ النسب والأرباح</span>
+        <h2>توزيع العوائد للمحاضر والبرنامج والدعم</h2>
+
+        <label for="revenue-input">إجمالي العائد المحسوب ($):</label>
+        <input type="number" id="revenue-input" value="100" min="0" oninput="calcSplit()" />
+
+        <label for="lecturer-share">نسبة المحاضر (%):</label>
+        <input type="number" id="lecturer-share" value="65" min="10" max="85" oninput="calcSplit()" />
+
+        <label for="support-share">نسبة دعم الطلاب (%):</label>
+        <input type="number" id="support-share" value="15" min="0" max="50" oninput="calcSplit()" />
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="out-lecturer">65$</strong>
+            <span>حصة المحاضر</span>
+          </div>
+          <div class="stat">
+            <strong id="out-platform">20$</strong>
+            <span>حصة المنصة</span>
+          </div>
+          <div class="stat">
+            <strong id="out-support">15$</strong>
+            <span>صندوق الطلاب</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. محاكاة قاعة المحكمة (للمحامي والمواطن) -->
+    <section class="card">
+      <span class="badge">محاكاة التفاعل مع القاضي</span>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 style="margin:0;">تدريب عملي بصري داخل الجلسة</h2>
+        <div class="btn-group">
+          <button id="role-lawyer" class="active" onclick="setRole('lawyer')">مسار المحامي</button>
+          <button id="role-citizen" onclick="setRole('citizen')">مسار المواطن</button>
+          <button onclick="cycleStep()">السيناريو التالي</button>
+        </div>
+      </div>
+
+      <div class="scene-box">
+        <h3 id="sim-title" style="margin:0 0 6px;color:var(--primary);"></h3>
+        <p id="sim-desc" style="margin:0 0 10px;"></p>
+        <div id="sim-choices" class="btn-group"></div>
+        <div id="sim-feedback" class="feedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const lectures = [
+      {
+        title: "أركان العقد وشروط صحته",
+        meta: "د. منصور — القانون المدني",
+        price: 20,
+        step1: "التراضي والمحل والسبب",
+        step2: "مثال بيع وشراء مبسط",
+        step3: "خلاصة وسؤال تطبيقي",
+        aiText: "توضيح الذكاء الاصطناعي: ينعقد العقد بتطابق الإيجاب والقبول على محل مشروع وسبب واضح، وصحته تتطلب أهلية وسلامة الإرادة.",
+        caption: "ترجمة نصية: شرح بصري لأركان العقد ومثال تطبيقي مباشر."
+      },
+      {
+        title: "إجراءات التقاضي والدفوع الشكلية",
+        meta: "أ. سارة — قانون المرافعات",
+        price: 25,
+        step1: "الاختصاص والصفة والمصلحة",
+        step2: "الفرق بين الشكلي والموضوعي",
+        step3: "ترتيب الدفوع في الجلسة",
+        aiText: "توضيح الذكاء الاصطناعي: الدفوع الشكلية تتعلق بالإجراءات وتُثار في مواعيدها قبل بحث موضوع النزاع.",
+        caption: "ترجمة نصية: مخطط تسلسلي للدفوع الشكلية أمام المحكمة."
+      },
+      {
+        title: "حقوق المتهم وضمانات المحاكمة العادلة",
+        meta: "قاضي متقاعد — القانون الجزائي",
+        price: 30,
+        step1: "قرينة البراءة وحق الدفاع",
+        step2: "ضمانات التحقيق والمحاكمة",
+        step3: "تطبيق عملي أمام القاضي",
+        aiText: "توضيح الذكاء الاصطناعي: المتهم بريء حتى تثبت إدانته بحكم قضائي، وله حق الدفاع ومناقشة الأدلة.",
+        caption: "ترجمة نصية: أبرز ضمانات المحاكمة العادلة موضحة بصرياً."
+      }
+    ];
+
+    const sims = {
+      lawyer: [
+        {
+          title: "الدخول والتحية أمام القاضي",
+          desc: "نودي على الدعوى. كيف تبدأ حديثك أمام المحكمة؟",
+          options: [
+            { text: "السلام عليكم سيادة القاضي، أستأذن المحكمة في إبداء دفوعي.", ok: true, msg: "صحيح: تحية مهنية واستئذان واضح يراعي نظام الجلسة." },
+            { text: "أبدأ بعرض أوراقي فوراً وأقاطع الطرف الآخر.", ok: false, msg: "غير مناسب: تجاوز الاستئذان والمقاطعة يخالفان أصول الجلسة." }
+          ]
+        },
+        {
+          title: "الاستجابة لتوجيه القاضي",
+          desc: "وجّهك القاضي للتركيز على نقطة إجرائية محددة واختصار الشرح.",
+          options: [
+            { text: "حاضر سيادة القاضي، سأكتفي بتوضيح هذه النقطة بدقة.", ok: true, msg: "صحيح: التزام مهني بتوجيه القاضي وإدارة الجلسة." },
+            { text: "أصرّ على قراءة كامل الملف رغم التوجيه.", ok: false, msg: "غير مناسب: الخروج عن التوجيه يضعف وضوح الدفع." }
+          ]
+        }
+      ],
+      citizen: [
+        {
+          title: "الدخول والكلام مع القاضي",
+          desc: "دخلت بصفتك مواطناً في قضيتك. ماذا تفعل قبل التحدث؟",
+          options: [
+            { text: "أقف بهدوء وأنتظر إذن القاضي بالكلام، ثم أتحدث بوضوح واختصار.", ok: true, msg: "صحيح: الهدوء وانتظار الإذن يضمن وضوح كلامك." },
+            { text: "أتكلم بسرعة وصوت مرتفع وأسرد كل التفاصيل دون توقف.", ok: false, msg: "غير مناسب: الإطالة ورفع الصوت يشتتان عرض الوقائع." }
+          ]
+        },
+        {
+          title: "الاستماع لقرار أو توجيه القاضي",
+          desc: "طلب القاضي تقديم مستند أو تحديد جلسة قادمة. كيف تتصرف؟",
+          options: [
+            { text: "أستمع بانتباه وأسأل باحترام إن احتجت لتوضيح الموعد أو المطلوب.", ok: true, msg: "صحيح: فهم المطلوب بدقة يحميك من تفويت المواعيد." },
+            { text: "أعترض بانفعال وأغادر قبل انتهاء الجلسة.", ok: false, msg: "غير مناسب: الانفعال قد يعرضك لمخالفة نظام الجلسة." }
+          ]
+        }
+      ]
+    };
+
+    let currentRole = "lawyer";
+    let simStep = 0;
+
+    function getCurrentLecture() {
+      const idx = Number(document.getElementById("lecture-select").value || 0);
+      return lectures[idx] || lectures[0];
+    }
+
+    function addCustomLecture() {
+      const title = document.getElementById("new-lec-title").value.trim();
+      const author = document.getElementById("new-lec-author").value.trim() || "محاضر في ميزان";
+      const notes = document.getElementById("new-lec-notes").value.trim();
+      if (!title || !notes) return;
+
+      const shortNotes = notes.length > 35 ? notes.slice(0, 35) + "..." : notes;
+      lectures.push({
+        title,
+        meta: author,
+        price: 20,
+        step1: "الفكرة المحورية",
+        step2: shortNotes,
+        step3: "تطبيق عملي للطالب",
+        aiText: "توضيح الذكاء الاصطناعي: " + notes,
+        caption: "ترجمة نصية: ملخص بصري للمحاضرة المضافة حديثاً."
+      });
+
+      const select = document.getElementById("lecture-select");
+      const opt = document.createElement("option");
+      opt.value = String(lectures.length - 1);
+      opt.textContent = `${lectures.length}. ${title} — ${author}`;
+      select.appendChild(opt);
+      select.value = String(lectures.length - 1);
+
+      document.getElementById("new-lec-title").value = "";
+      document.getElementById("new-lec-author").value = "";
+      document.getElementById("new-lec-notes").value = "";
+      renderAll();
+    }
+
+    function renderAll() {
+      const lec = getCurrentLecture();
+      const deaf = document.getElementById("deaf-support").checked;
+
+      document.getElementById("lec-title").textContent = lec.title;
+      document.getElementById("lec-meta").textContent = lec.meta;
+      document.getElementById("svg-step1").textContent = lec.step1;
+      document.getElementById("svg-step2").textContent = lec.step2;
+      document.getElementById("svg-step3").textContent = lec.step3;
+      document.getElementById("ai-explanation").textContent = lec.aiText;
+      document.getElementById("course-price").textContent = lec.price + "$";
+
+      const cap = document.getElementById("caption-output");
+      cap.style.display = deaf ? "block" : "none";
+      cap.textContent = lec.caption;
+
+      calcStudentEnrollment();
+      calcSplit();
+      renderSim();
+    }
+
+    function calcStudentEnrollment() {
+      const lec = getCurrentLecture();
+      const ratio = Number(document.getElementById("student-tier").value);
+      const studentPays = (lec.price * ratio).toFixed(2);
+      const fundCovers = (lec.price - Number(studentPays)).toFixed(2);
+
+      document.getElementById("student-pays").textContent = studentPays + "$";
+      document.getElementById("fund-covers").textContent = fundCovers + "$";
+    }
+
+    function enrollStudent() {
+      const lec = getCurrentLecture();
+      const name = document.getElementById("student-name").value.trim() || "طالب مشارك";
+      const pays = document.getElementById("student-pays").textContent;
+      const msg = document.getElementById("enroll-msg");
+      msg.textContent = `تم تسجيل (${name}) في "${lec.title}" — المبلغ المطلوب: ${pays}.`;
+    }
+
+    function calcSplit() {
+      const total = Math.max(0, Number(document.getElementById("revenue-input").value || 0));
+      const lecPct = Math.max(0, Math.min(100, Number(document.getElementById("lecturer-share").value || 0)));
+      const supPct = Math.max(0, Math.min(100 - lecPct, Number(document.getElementById("support-share").value || 0)));
+      const platPct = Math.max(0, 100 - lecPct - supPct);
+
+      document.getElementById("out-lecturer").textContent = ((total * lecPct) / 100).toFixed(2) + "$ (" + lecPct + "%)";
+      document.getElementById("out-support").textContent = ((total * supPct) / 100).toFixed(2) + "$ (" + supPct + "%)";
+      document.getElementById("out-platform").textContent = ((total * platPct) / 100).toFixed(2) + "$ (" + platPct + "%)";
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      simStep = 0;
+      document.getElementById("role-lawyer").classList.toggle("active", role === "lawyer");
+      document.getElementById("role-citizen").classList.toggle("active", role === "citizen");
+      renderSim();
+    }
+
+    function cycleStep() {
+      simStep = (simStep + 1) % sims[currentRole].length;
+      renderSim();
+    }
+
+    function renderSim() {
+      const item = sims[currentRole][simStep];
+      document.getElementById("sim-title").textContent = item.title;
+      document.getElementById("sim-desc").textContent = item.desc;
+
+      const fb = document.getElementById("sim-feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+
+      const box = document.getElementById("sim-choices");
+      box.innerHTML = "";
+      item.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          fb.className = "feedback " + (opt.ok ? "ok" : "bad");
+          fb.textContent = opt.msg;
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
