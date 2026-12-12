@@ -1,0 +1,73 @@
+{
+  "ruleset_metadata": {
+    "case_type": "commercial",
+    "jurisdiction": "Republic of Iraq",
+    "version": "1.0.0",
+    "effective_date": "2026-12-13",
+    "applicable_laws": [
+      "قانون التجارة العراقي رقم 30 لسنة 1984 المعدل",
+      "قانون الشركات العراقي رقم 21 لسنة 1997 المعدل",
+      "قانون المرافعات المدنية رقم 83 لسنة 1969 المعدل",
+      "قانون الإثبات رقم 107 لسنة 1979 المعدل"
+    ]
+  },
+  "execution_pipeline": [
+    {
+      "stage": 1,
+      "stage_name": "الفحص الشكلي والاختصاص والمدد (إلزامي قبل الموضوع)",
+      "rules": [
+        {
+          "rule_id": "COM-PROC-001",
+          "title": "الاختصاص النوعي والمكاني التجاري",
+          "check_instruction": "تحقق من طبيعة النزاع التجاري واختصاص المحكمة المختصة بنظر الدعاوى التجارية والمحافظة أو الشرط الاتفاقي للاختصاص إن وُجد.",
+          "required_fields": ["court_name", "governorate", "commercial_subject"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "يُراعى اختصاص المحكمة التجارية والاختصاص المكاني أو الاتفاقي وفق القواعد النافذة."
+        },
+        {
+          "rule_id": "COM-PROC-002",
+          "title": "صفة التاجر أو الشركة والتمثيل القانوني",
+          "check_instruction": "تحقق من صفة الأطراف (تاجر، شركة، مفوض، مدير مفوض، مصفٍ) ووجود ما يثبت الصفة أو التخويل القانوني للتمثيل والمقاضاة.",
+          "required_fields": ["parties_commercial_capacity", "authority_or_poa_doc"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "يجب التحقق من أهلية وصلاحية من يمثل الشركة أو التاجر أمام القضاء."
+        },
+        {
+          "rule_id": "COM-PROC-003",
+          "title": "التواريخ والاستحقاق والمدد القانونية",
+          "check_instruction": "استخرج تواريخ التعاقد أو تحرير الورقة التجارية أو الاستحقاق أو الامتناع عن الدفع أو التبليغ، وفحص المدد المرتبطة بالالتزام أو الطعن أو الاحتجاج.",
+          "required_fields": ["key_commercial_dates", "filing_or_notification_date"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تُفحص المدد التجارية والمدنية بحسب طبيعة الورقة أو الالتزام والنص القانوني الساري."
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "stage_name": "الفحص الموضوعي للعقود والحسابات والأوراق التجارية",
+      "rules": [
+        {
+          "rule_id": "COM-SUB-001",
+          "title": "الالتزامات التعاقدية أو الأوراق التجارية والمبالغ",
+          "check_instruction": "حدد أساس المطالبة (عقد توريد، مقاولة، وكالة تجارية، صك، سفتجة، كمبيالة، حساب جارٍ)، واستخرج المبالغ والعملة والفوائد أو التعويضات أو الشروط المتفق عليها.",
+          "required_fields": ["claim_basis", "amounts_and_currency", "contract_or_instrument_doc"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تُفحص بنود الاتفاق أو بيانات الورقة التجارية والمبالغ المطالب بها بدقة دون تخمين."
+        },
+        {
+          "rule_id": "COM-SUB-002",
+          "title": "المستندات المحاسبية والتناقضات الرقمية",
+          "check_instruction": "قارن الفواتير والوصولات وكشوف الحساب والعقود وعريضة الدعوى، وأشر لأي اختلاف في المبالغ أو التواريخ أو المستندات غير المرفقة.",
+          "required_fields": ["invoices_or_ledgers", "all_extracted_amounts", "all_extracted_dates"],
+          "severity_if_missing_or_flagged": "medium",
+          "legal_hint": "أي تعارض حسابي أو نقص في المستندات المؤيدة للمبلغ يُسجل كملاحظة تستوجب التحقق."
+        }
+      ]
+    }
+  ],
+  "output_constraints": {
+    "forbid_automatic_nullity_claim": true,
+    "require_page_citation": true,
+    "unverified_law_fallback": "الحالة القانونية تحتاج تحققاً بشرياً من النص النافذ في الوقائع العراقية"
+  }
+}
