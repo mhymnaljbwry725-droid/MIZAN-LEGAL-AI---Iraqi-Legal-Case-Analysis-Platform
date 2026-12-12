@@ -3,7 +3,7 @@
  * واجهة مواطن/محامي، لغات الواجهة، شرح بالذكاء الاصطناعي، تدقيق الاستشهادات،
  * مولّد المذكرات، حاسبة الفوائد والرسوم، OCR، نسخ القضايا السحابي وتقريرها، دليل المحامين.
  */
-import { getDb, isSupabaseConfigured, getCurrentSessionAndUser, fetchAllLegalRecords } from './lib/supabase.js';
+import { getDb, getEmbeddedKey, isSupabaseConfigured, getCurrentSessionAndUser, fetchAllLegalRecords } from './lib/supabase.js';
 import { esc, norm, tokenize, pickField } from './lib/text.js';
 import {
   calcInterest, calcFee, buildMemo, extractCitations, findLawRecord, articlePresent, fmtNum,
@@ -82,6 +82,12 @@ function statusBadge(st) {
   if (!st) return '';
   const cls = st.includes('ملغ') ? 'bad' : st.includes('معدل') ? 'warn' : st.includes('نافذ') ? 'ok' : '';
   return `<span class="badge ${cls}">${esc(st)}</span>`;
+}
+
+/* ---------- إخفاء بطاقة المفتاح عند تضمينه في التطبيق ---------- */
+if (getEmbeddedKey()) {
+  const keyCard = $('#anon-key')?.closest('.card');
+  if (keyCard) keyCard.style.display = 'none';
 }
 
 /* ---------- واجهة المواطن / المحامي واللغة ---------- */

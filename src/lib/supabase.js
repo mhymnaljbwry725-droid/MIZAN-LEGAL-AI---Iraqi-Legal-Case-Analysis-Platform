@@ -4,6 +4,8 @@
  * - يُرفض أي مفتاح سري (service_role / secret) لحماية قاعدة البيانات.
  */
 
+import { EMBEDDED_ANON_KEY } from '../config.js';
+
 export const SUPABASE_URL = 'https://exignegjpcqsoetwboet.supabase.co';
 export const SCHEMA = 'ميزان';
 
@@ -20,11 +22,18 @@ const KEY_STORAGE = 'mizan_supabase_key';
 let client = null;
 let clientKey = null;
 
+/** المفتاح المضمّن في التطبيق (إن وُجد وكان عاماً فعلاً). */
+export function getEmbeddedKey() {
+  const k = (EMBEDDED_ANON_KEY || '').trim();
+  if (!k || k.startsWith('sb_secret_') || decodeJwtRole(k) === 'service_role') return '';
+  return k;
+}
+
 export function getAnonKey() {
   try {
-    return localStorage.getItem(KEY_STORAGE) || '';
+    return localStorage.getItem(KEY_STORAGE) || getEmbeddedKey();
   } catch {
-    return '';
+    return getEmbeddedKey();
   }
 }
 

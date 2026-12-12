@@ -1,0 +1,7 @@
+{
+  "appId": "iq.mizan.legal",
+  "appName": "ميزان",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
