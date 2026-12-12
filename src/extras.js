@@ -3,7 +3,8 @@
  * واجهة مواطن/محامي، لغات الواجهة، شرح بالذكاء الاصطناعي، تدقيق الاستشهادات،
  * مولّد المذكرات، حاسبة الفوائد والرسوم، OCR، نسخ القضايا السحابي وتقريرها، دليل المحامين.
  */
-import { getDb, getEmbeddedKey, isSupabaseConfigured, getCurrentSessionAndUser, fetchAllLegalRecords } from './lib/supabase.js';
+import {
+  SUPABASE_URL, ALLOWED_TABLES, getAnonKey, getDb, getEmbeddedKey, isSupabaseConfigured, getCurrentSessionAndUser, fetchAllLegalRecords } from './lib/supabase.js';
 import { esc, norm, tokenize, pickField } from './lib/text.js';
 import {
   calcInterest, calcFee, buildMemo, extractCitations, findLawRecord, articlePresent, fmtNum,
@@ -509,4 +510,34 @@ $('#mq-load').addEventListener('click', async () => {
   list.innerHTML = data.length
     ? data.map((r) => note(`<h3>${esc(r['الموضوع'])}</h3><div class="meta">محامٍ رقم ${esc(r.lawyer_id)} | الحالة: <b>${esc(r['الحالة'])}</b> | ${esc(String(r.created_at || '').slice(0, 10))}</div>`)).join('')
     : note('لم ترسل أي طلبات بعد.');
+});
+
+/* ---------- فحص الاتصال (قراءة فقط) ---------- */
+$('#diag-run').addEventListener('click', async () => {
+  const out = $('#diag-out');
+  out.innerHTML = note('جاري الفحص...');
+  const rows = [];
+  const add = (ok, title, detail = '') => rows.push(
+    `<div class="item"><b>${ok === true ? '✅' : ok === false ? '❌' : '⚠️'} ${esc(title)}</b>${detail ? `<div class="meta">${esc(detail)}</div>` : ''}</div>`);
+  const key = getAnonKey();
+  add(!!key, 'المفتاح العام', key ? (getEmbeddedKey() ? 'مضمّن في التطبيق' : 'محفوظ على هذا الجهاز') : 'غير موجود');
+  if (!key) { out.innerHTML = rows.join(''); return; }
+  try {
+    const r = await fetch(SUPABASE_URL + '/auth/v1/health', { headers: { apikey: key } });
+    add(r.ok, 'الوصول إلى خدمة Supabase', 'HTTP ' + r.status);
+  } catch {
+    add(false, 'الوصول إلى خدمة Supabase', 'تعذّر الاتصال، تحقق من الإنترنت.');
+  }
+  const db = await getDb();
+  const { user } = await getCurrentSessionAndUser();
+  add(null, 'الجلسة', user ? 'مسجّل الدخول' : 'زائر (بدون تسجيل دخول)');
+  const extra = ['محامون', 'طلبات_استشارة', 'قضايا_سحابية'];
+  for (const t of [...ALLOWED_TABLES, ...extra]) {
+    const isExtra = extra.includes(t);
+    const { count, error } = await db.from(t).select('*', { count: 'exact', head: true });
+    if (!error) add(true, 'جدول «' + t + '»', `قابل للقراءة، السجلات الظاهرة لك: ${count ?? 0}`);
+    else if (/PGRST205|does not exist|schema cache/i.test(error.message || '')) add(isExtra ? null : false, 'جدول «' + t + '»', isExtra ? 'غير موجود بعد (شغّل 002_mizan_extras.sql)' : 'غير موجود أو المخطط «ميزان» غير مفعّل في Data API');
+    else add(false, 'جدول «' + t + '»', dbErr(error));
+  }
+  out.innerHTML = rows.join('') + '<div class="disclaimer">للتأكد من تفعيل RLS على كل الجداول شغّل supabase/migrations/003_verify_rls.sql في SQL Editor.</div>';
 });

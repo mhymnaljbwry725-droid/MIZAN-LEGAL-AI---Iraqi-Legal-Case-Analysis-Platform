@@ -67,6 +67,13 @@
         </div>
       </div>
 
+      <div class="card" data-aud="lawyer">
+        <h2>فحص الاتصال</h2>
+        <p class="muted">يختبر الوصول إلى Supabase وقراءة كل جدول بالمفتاح العام فقط (لا يكتب شيئاً).</p>
+        <div class="actions"><button class="btn primary" id="diag-run">افحص الآن</button></div>
+        <div id="diag-out" class="output"></div>
+      </div>
+
       <div class="card">
         <h2>عن ميزان</h2>
         <p>تجمع ميزان بين موسوعة قانونية عراقية، ومستشار يعتمد على السجلات الموثقة، وكاشف ثغرات، ومحرر مستندات، وإدارة قضايا.</p>
@@ -337,7 +344,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-aud="lawyer">
         <h2>إضافة سجلات إلى الموسوعة</h2>
         <p class="muted">تتطلب تسجيل الدخول وسياسة RLS تسمح بالإضافة. أسماء الأعمدة المستخدمة: العنوان، النص، المصدر، تاريخ_التشريع، حالة_النفاذ. إن اختلفت أعمدة جدولك فسيظهر خطأ Supabase كما هو.</p>
         <div class="row">
