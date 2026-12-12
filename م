@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>تقرير تحليل دعوى – MIZAN CASE AI</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm 16mm;
+      @top-left {
+        content: "MIZAN CASE AI | تقرير أولي استرشادي";
+        font-family: 'Cairo', 'Tajawal', Arial, sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+      }
+      @top-right {
+        content: "رقم التقرير: {{report_code}} (الإصدار {{version_no}})";
+        font-family: 'Cairo', 'Tajawal', Arial, sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+      }
+      @bottom-center {
+        content: "صفحة " counter(page) " من " counter(pages) " — ليس حكماً قضائياً ولا استشارة نهائية بدون مراجعة محامٍ مجاز";
+        font-family: 'Cairo', 'Tajawal', Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', Arial, sans-serif;
+      color: #0f172a;
+      font-size: 10.5pt;
+      line-height: 1.65;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    .watermark {
+      position: fixed;
+      top: 42%;
+      left: 15%;
+      width: 70%;
+      text-align: center;
+      font-size: 32pt;
+      font-weight: 800;
+      color: rgba(15, 23, 42, 0.04);
+      transform: rotate(-28deg);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .cover-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 20px 24px;
+      border-radius: 8px;
+      border-right: 6px solid #0d9488;
+      margin-bottom: 16px;
+    }
+
+    .cover-header .brand {
+      font-size: 10pt;
+      color: #5eead4;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cover-header h1 {
+      margin: 0 0 8px 0;
+      font-size: 16pt;
+      font-weight: 800;
+    }
+
+    .meta-grid {
+      display: table;
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 9.5pt;
+    }
+
+    .meta-row {
+      display: table-row;
+    }
+
+    .meta-cell {
+      display: table-cell;
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      background: #f8fafc;
+      width: 25%;
+    }
+
+    .meta-cell strong {
+      color: #1e3a8a;
+      display: block;
+      font-size: 8.5pt;
+    }
+
+    .disclaimer-box {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-right: 5px solid #d97706;
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 9.5pt;
+      color: #78350f;
+    }
+
+    h2.section-title {
+      font-size: 12.5pt;
+      color: #1e3a8a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin: 20px 0 10px 0;
+      page-break-after: avoid;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 9.2pt;
+    }
+
+    table.data-table th {
+      background: #1e3a8a;
+      color: #ffffff;
+      text-align: right;
+      padding: 8px 10px;
+      border: 1px solid #1e3a8a;
+    }
+
+    table.data-table td {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .finding-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 8pt;
+      font-weight: 700;
+    }
+
+    .badge-high { background: #fee2e2; color: #991b1b; }
+    .badge-medium { background: #fef3c7; color: #92400e; }
+    .badge-low { background: #e0f2fe; color: #075985; }
+
+    .citation-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 8pt;
+      margin-top: 6px;
+    }
+
+    .law-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-right: 4px solid #0d9488;
+      padding: 10px 12px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+      font-size: 9.2pt;
+      page-break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark">تقرير أولي استرشادي – MIZAN CASE AI</div>
+
+  <div class="cover-header">
+    <div class="brand">MIZAN LEGAL AI  |  مِيزان للذكاء الاصطناعي القانوني</div>
+    <h1>تقرير التحليل الأولي وتنظيم الوقائع والمستندات القضائية</h1>
+    <div style="font-size: 9.5pt; color: #e2e8f0;">
+      معرف القضية: <strong>{{case_code}}</strong> &nbsp;|&nbsp;
+      تاريخ الإصدار: <strong>{{generated_at}}</strong> &nbsp;|&nbsp;
+      الإصدار: <strong>v{{version_no}}</strong>
+    </div>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta-row">
+      <div class="meta-cell"><strong>نوع الدعوى</strong>{{case_type_ar}}</div>
+      <div class="meta-cell"><strong>صفة المستخدم</strong>{{user_capacity_ar}}</div>
+      <div class="meta-cell"><strong>المحافظة / المحكمة</strong>{{governorate}} – {{court_name}}</div>
+      <div class="meta-cell"><strong>مرحلة الدعوى</strong>{{litigation_stage_ar}}</div>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    <strong>تنبيه مهم وحدود الاستخدام:</strong> يمثل هذا التقرير مخرجات تحليلية أولية منظِّمة للوقائع والمستندات والنصوص القانونية المسترجعة من قاعدة مِيزان، ولا يُعد حكماً قضائياً ولا بديلاً عن استشارة أو مراجعة محامٍ عراقي مجاز. لا يقرر النظام صحة المستندات أو بطلانها أو نتيجة الدعوى بشكل حاسم.
+  </div>
+
+  <h2 class="section-title">1. الملخص التنفيذي والخط الزمني للوقائع</h2>
+  <p>{{executive_summary}}</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 16%;">التاريخ</th>
+        <th style="width: 54%;">الواقعة المستخلصة (منفصلة عن الاستنتاج)</th>
+        <th style="width: 30%;">المصدر (الملف / الصفحة)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- {{#each timeline_facts}} -->
+      <tr>
+        <td>{{this.fact_date}}</td>
+        <td>{{this.fact_text}}</td>
+        <td>{{this.doc_name}} – ص ({{this.page_no}})</td>
+      </tr>
+      <!-- {{/each}} -->
+    </tbody>
+  </table>
+
+  <h2 class="section-title">2. جدول المستندات المرفوعة وحالة القراءة</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>اسم الملف</th>
+        <th>التصنيف</th>
+        <th>عدد الصفحات</th>
+        <th>حالة الاستخراج / الثقة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- {{#each documents}} -->
+      <tr>
+        <td>{{this.original_name}}</td>
+        <td>{{this.document_type_ar}}</td>
+        <td>{{this.page_count}}</td>
+        <td>{{this.extraction_status_ar}} ({{this.avg_confidence}}%)</td>
+      </tr>
+      <!-- {{/each}} -->
+    </tbody>
+  </table>
+
+  <h2 class="section-title">3. الفحص الشكلي والمدد القانونية والملاحظات</h2>
+  <!-- {{#each findings}} -->
+  <div class="finding-card">
+    <div>
+      <span class="badge badge-{{this.severity}}">{{this.severity_ar}}</span>
+      <strong>{{this.title}}</strong>
+    </div>
+    <p style="margin: 6px 0 4px 0;">{{this.explanation}}</p>
+    <div style="font-size: 9pt; color: #475569;"><strong>الأثر المحتمل وما يلزم للتحقق:</strong> {{this.legal_impact_note}}</div>
+    <div class="citation-tag">المصدر المستندي: {{this.source_ref}} | قاعدة التدقيق: {{this.rule_id}}</div>
+  </div>
+  <!-- {{/each}} -->
+
+  <h2 class="section-title">4. النصوص التشريعية العراقية ذات الصلة (من قاعدة مِيزان)</h2>
+  <!-- {{#each legal_citations}} -->
+  <div class="law-box">
+    <div><strong>{{this.instrument_title}} رقم ({{this.number}}) لسنة {{this.year}} – المادة ({{this.article_number}})</strong></div>
+    <div style="margin: 4px 0;">«{{this.article_text}}»</div>
+    <div style="font-size: 8.5pt; color: #0f766e;">
+      المصدر الرسمي: الوقائع العراقية عدد ({{this.gazette_issue}}) | النسخة: {{this.version_label}} | الحالة: {{this.status_ar}} | تاريخ التحقق: {{this.source_verified_at}}
+    </div>
+  </div>
+  <!-- {{/each}} -->
+
+  <h2 class="section-title">5. أسئلة استكمال النواقص والمحاور المقترحة للمحامي</h2>
+  <ul>
+    <!-- {{#each follow_up_questions}} -->
+    <li>{{this.question_text}}</li>
+    <!-- {{/each}} -->
+  </ul>
+</body>
+</html>
