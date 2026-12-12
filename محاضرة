@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ميزان — المحاضرات المدعومة والشرح الذكي</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #173259;
+      --secondary: #0f766e;
+      --accent: #b45309;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --soft: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), #23497d);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    header p { margin: 2px 0 0; font-size: 0.9rem; opacity: 0.9; }
+    .container {
+      max-width: 1020px;
+      margin: 22px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: var(--primary);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e6fffa;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+    select, input, button {
+      font-family: inherit;
+      font-size: 0.96rem;
+      border-radius: 10px;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--primary); }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.secondary {
+      background: var(--secondary);
+      color: #fff;
+      border-color: var(--secondary);
+    }
+    .ai-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .caption {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border-right: 4px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+    .stat span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ميزان — المحاضرات والدروس المدعومة للطلاب والمحاضرين</h1>
+      <p>شرح قانوني بالذكاء الاصطناعي + دعم دراسي للطلاب + عوائد عادلة للمحاضر والمنصة</p>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.92rem;">
+      <input type="checkbox" id="deaf-support" checked onchange="renderAll()" />
+      وضع الصم والبكم والنص الواضح
+    </label>
+  </header>
+
+  <main class="container">
+    <!-- القسم الأول: اختيار المحاضرة والشرح الذكي + الرسم التوضيحي -->
+    <section class="card">
+      <span class="badge">المحاضرات والشرح البصري بالذكاء الاصطناعي</span>
+      <h2>اختر المحاضرة أو الدرس القانوني</h2>
+      <select id="lecture-select" onchange="renderAll()">
+        <option value="0">1. أركان العقد وشروط صحته — محاضرة د. منصور (قانون مدني)</option>
+        <option value="1">2. إجراءات التقاضي والدفوع الشكلية — محاضرة أ. سارة (قانون المرافعات)</option>
+        <option value="2">3. حقوق المتهم وضمانات المحاكمة العادلة — محاضرة قاضي متقاعد (قانون جزائي)</option>
+      </select>
+
+      <div class="ai-box">
+        <h3 id="lec-title" style="margin:0 0 6px;color:var(--primary);"></h3>
+        <p id="lec-meta" style="margin:0 0 10px;color:var(--muted);font-size:0.9rem;"></p>
+
+        <!-- رسم توضيحي SVG لشرح المادة القانونية -->
+        <svg viewBox="0 0 640 130" width="100%" height="120" role="img" aria-label="رسم توضيحي للمادة القانونية">
+          <rect x="20" y="25" width="180" height="75" rx="10" fill="#173259" />
+          <text x="110" y="58" fill="#fff" font-size="13" text-anchor="middle">النص القانوني</text>
+          <text id="svg-step1" x="110" y="80" fill="#cbd5e1" font-size="11" text-anchor="middle">القاعدة الأساسية</text>
+
+          <line x1="205" y1="62" x2="235" y2="62" stroke="#0f766e" stroke-width="3" />
+
+          <rect x="240" y="25" width="180" height="75" rx="10" fill="#0f766e" />
+          <text x="330" y="58" fill="#fff" font-size="13" text-anchor="middle">تبسيط الذكاء الاصطناعي</text>
+          <text id="svg-step2" x="330" y="80" fill="#ccfbf1" font-size="11" text-anchor="middle">مثال عملي مبسط</text>
+
+          <line x1="425" y1="62" x2="455" y2="62" stroke="#b45309" stroke-width="3" />
+
+          <rect x="460" y="25" width="160" height="75" rx="10" fill="#b45309" />
+          <text x="540" y="58" fill="#fff" font-size="13" text-anchor="middle">تطبيق الطالب</text>
+          <text id="svg-step3" x="540" y="80" fill="#fef3c7" font-size="11" text-anchor="middle">خلاصة وسؤال تطبيقي</text>
+        </svg>
+
+        <p id="ai-explanation" style="margin:10px 0 0;"></p>
+        <div id="caption-output" class="caption"></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- القسم الثاني: دعم الطلاب وتمكين كل طالب من المشاركة -->
+      <section class="card">
+        <span class="badge">دعم الطلاب والمنح الدراسية</span>
+        <h2>التسجيل في الدورة مع دعم الطالب</h2>
+        <p style="margin-top:0;color:var(--muted);font-size:0.93rem;">
+          الرسوم الكاملة للدورة: <strong id="course-price"></strong> — يغطي صندوق الدعم جزءاً من الرسوم للطلاب المحتاجين.
+        </p>
+
+        <label for="student-tier">اختر حالة الدعم للطالب:</label>
+        <select id="student-tier" onchange="calcStudentEnrollment()">
+          <option value="1">مشاركة كاملة (100%)</option>
+          <option value="0.5">منحة دعم جزئي للطالب (يغطي الطالب 50% والصندوق 50%)</option>
+          <option value="0">منحة دعم كامل للطالب (مغطاة بالكامل من صندوق الدعم)</option>
+        </select>
+
+        <input type="text" id="student-name" placeholder="اسم الطالب أو رقم القيد الجامعي (اختياري)" />
+        <button class="secondary" onclick="enrollStudent()">تأكيد تسجيل الطالب في المحاضرة</button>
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="student-pays">0</strong>
+            <span>ما يدفعه الطالب</span>
+          </div>
+          <div class="stat">
+            <strong id="fund-covers">0</strong>
+            <span>دعم من الصندوق</span>
+          </div>
+        </div>
+        <div id="enroll-msg" class="msg"></div>
+      </section>
+
+      <!-- القسم الثالث: توزيع الأرباح للمحاضر والبرنامج والدعم -->
+      <section class="card">
+        <span class="badge">الشفافية المالية والأرباح</span>
+        <h2>حاسبة توزيع العوائد والدعم</h2>
+
+        <label for="revenue-input">إجمالي عائد الدورة المحسوب ($):</label>
+        <input type="number" id="revenue-input" value="100" min="0" oninput="calcSplit()" />
+
+        <label for="lecturer-share">نسبة المحاضر (%):</label>
+        <input type="number" id="lecturer-share" value="65" min="10" max="85" oninput="calcSplit()" />
+
+        <label for="support-share">نسبة صندوق دعم الطلاب (%):</label>
+        <input type="number" id="support-share" value="15" min="0" max="50" oninput="calcSplit()" />
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="out-lecturer">65$</strong>
+            <span>حصة المحاضر</span>
+          </div>
+          <div class="stat">
+            <strong id="out-platform">20$</strong>
+            <span>حصة تشغيل المنصة</span>
+          </div>
+          <div class="stat">
+            <strong id="out-support">15$</strong>
+            <span>صندوق دعم الطلاب</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const lectures = [
+      {
+        title: "أركان العقد وشروط صحته",
+        meta: "المحاضر: د. منصور — القانون المدني | المدة: 45 دقيقة",
+        price: 20,
+        step1: "التراضي والمحل والسبب",
+        step2: "مثال بيع وشراء واضح",
+        step3: "اختبار سريع للطالب",
+        aiText: "شرح الذكاء الاصطناعي: العقد ينعقد بتطابق الإيجاب والقبول على محل مشروع وسبب واضح، وصحته تتطلب أهلية وخلو الإرادة من العيوب كالإكراه أو الغلط.",
+        caption: "نص توضيحي: يبدأ الدرس بتعريف أركان العقد ثم مثال عملي ثم ملخص بصري مختصر."
+      },
+      {
+        title: "إجراءات التقاضي والدفوع الشكلية",
+        meta: "المحاضرة: أ. سارة — قانون المرافعات | المدة: 50 دقيقة",
+        price: 25,
+        step1: "الاختصاص والصفة والمصلحة",
+        step2: "الفرق بين الدفع الشكلي والموضوعي",
+        step3: "مخطط ترتيب الدفوع",
+        aiText: "شرح الذكاء الاصطناعي: الدفوع الشكلية تتعلق بالإجراءات وصحة رفع الدعوى ويجب إثارتها في مواعيدها قبل الدخول في موضوع النزاع.",
+        caption: "نص توضيحي: مخطط يوضح تسلسل تقديم الدفوع أمام المحكمة خطوة بخطوة."
+      },
+      {
+        title: "حقوق المتهم وضمانات المحاكمة العادلة",
+        meta: "المحاضر: قاضي متقاعد — القانون الجزائي | المدة: 60 دقيقة",
+        price: 30,
+        step1: "قرينة البراءة وحق الدفاع",
+        step2: "ضمانات التحقيق والمحاكمة",
+        step3: "تطبيق عملي في الجلسة",
+        aiText: "شرح الذكاء الاصطناعي: الأصل في المتهم البراءة حتى تثبت إدانته بحكم قضائي، وله الحق في الاستعانة بمحامٍ ومناقشة الأدلة بوضوح.",
+        caption: "نص توضيحي: عرض مرئي لأبرز ضمانات المتهم أثناء التحقيق والمحاكمة."
+      }
+    ];
+
+    function getCurrentLecture() {
+      const idx = Number(document.getElementById("lecture-select").value || 0);
+      return lectures[idx] || lectures[0];
+    }
+
+    function renderAll() {
+      const lec = getCurrentLecture();
+      const deaf = document.getElementById("deaf-support").checked;
+
+      document.getElementById("lec-title").textContent = lec.title;
+      document.getElementById("lec-meta").textContent = lec.meta;
+      document.getElementById("svg-step1").textContent = lec.step1;
+      document.getElementById("svg-step2").textContent = lec.step2;
+      document.getElementById("svg-step3").textContent = lec.step3;
+      document.getElementById("ai-explanation").textContent = lec.aiText;
+      document.getElementById("course-price").textContent = lec.price + "$";
+
+      const cap = document.getElementById("caption-output");
+      cap.style.display = deaf ? "block" : "none";
+      cap.textContent = lec.caption;
+
+      calcStudentEnrollment();
+      calcSplit();
+    }
+
+    function calcStudentEnrollment() {
+      const lec = getCurrentLecture();
+      const ratio = Number(document.getElementById("student-tier").value);
+      const studentPays = (lec.price * ratio).toFixed(2);
+      const fundCovers = (lec.price - Number(studentPays)).toFixed(2);
+
+      document.getElementById("student-pays").textContent = studentPays + "$";
+      document.getElementById("fund-covers").textContent = fundCovers + "$";
+    }
+
+    function enrollStudent() {
+      const lec = getCurrentLecture();
+      const name = document.getElementById("student-name").value.trim() || "طالب مشارك";
+      const pays = document.getElementById("student-pays").textContent;
+      const msg = document.getElementById("enroll-msg");
+      msg.style.display = "block";
+      msg.textContent = `تم تسجيل (${name}) في "${lec.title}" — المبلغ المطلوب من الطالب: ${pays}.`;
+    }
+
+    function calcSplit() {
+      const total = Math.max(0, Number(document.getElementById("revenue-input").value || 0));
+      let lecPct = Math.max(0, Math.min(100, Number(document.getElementById("lecturer-share").value || 0)));
+      let supPct = Math.max(0, Math.min(100 - lecPct, Number(document.getElementById("support-share").value || 0)));
+      const platPct = Math.max(0, 100 - lecPct - supPct);
+
+      document.getElementById("out-lecturer").textContent = ((total * lecPct) / 100).toFixed(2) + "$ (" + lecPct + "%)";
+      document.getElementById("out-support").textContent = ((total * supPct) / 100).toFixed(2) + "$ (" + supPct + "%)";
+      document.getElementById("out-platform").textContent = ((total * platPct) / 100).toFixed(2) + "$ (" + platPct + "%)";
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
