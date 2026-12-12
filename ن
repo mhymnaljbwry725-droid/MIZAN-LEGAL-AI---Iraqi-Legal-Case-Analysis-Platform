@@ -1,0 +1,19 @@
+<!-- داخل وسم <head> -->
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="ميزان" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icons/icon-192x192.png" />
+
+<!-- قبل إغلاق وسم </body> -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('./service-worker.js')
+        .then((reg) => console.log('Service Worker مسجل بنجاح:', reg.scope))
+        .catch((err) => console.error('فشل تسجيل Service Worker:', err));
+    });
+  }
+</script>
