@@ -1,0 +1,73 @@
+{
+  "ruleset_metadata": {
+    "case_type": "criminal",
+    "jurisdiction": "Republic of Iraq",
+    "version": "1.0.0",
+    "effective_date": "2026-12-13",
+    "applicable_laws": [
+      "قانون العقوبات العراقي رقم 111 لسنة 1969 المعدل",
+      "قانون أصول المحاكمات الجزائية رقم 23 لسنة 1971 المعدل",
+      "القوانين الجزائية الخاصة النافذة في العراق"
+    ]
+  },
+  "execution_pipeline": [
+    {
+      "stage": 1,
+      "stage_name": "الفحص الشكلي والاختصاص والمدد (إلزامي قبل الموضوع)",
+      "rules": [
+        {
+          "rule_id": "CRM-PROC-001",
+          "title": "الاختصاص النوعي والمكاني والمرحلة الإجرائية",
+          "check_instruction": "حدد نوع الجريمة ودرجتها والمرحلة الإجرائية (تحقيق، جنح، جنايات، طعن تمييزي) وتحقق من المحكمة المختصة أو جهة التحقيق والمحافظة ذات الصلة.",
+          "required_fields": ["litigation_stage", "governorate", "court_or_investigating_body"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تتوزع الدعاوى الجزائية بين محاكم التحقيق والجنح والجنايات وفق وصف الفعل والمرحلة الإجرائية."
+        },
+        {
+          "rule_id": "CRM-PROC-002",
+          "title": "الشكوى والصفة والتمثيل القانوني وحقوق الدفاع",
+          "check_instruction": "تحقق من صفة المشتكي أو المدعي بالحق المدني والمتهم، وهل التحريك يتطلب شكوى أو إذناً خاصاً، ووضوح بيانات التوكيل أو الدفاع.",
+          "required_fields": ["complainant_or_civil_party", "accused_details", "defense_or_poa_status"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تُراعى قواعد تحريك الدعوى الجزائية وضمانات الدفاع وقرينة البراءة وفق قانون أصول المحاكمات الجزائية."
+        },
+        {
+          "rule_id": "CRM-PROC-003",
+          "title": "التواريخ والمدد القانونية ومواعيد الطعن",
+          "check_instruction": "استخرج تاريخ وقوع الفعل وتاريخ الشكوى وتواريخ التبليغ أو صدور القرارات أو الأحكام وتحقق من مواعيد الطعن أو أي مدد إجرائية ظاهرة في الأوراق.",
+          "required_fields": ["incident_date", "notification_or_ruling_date"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "تُفحص المدد والطعون الجزائية استناداً إلى النصوص النافذة وتاريخ التبليغ الفعلي."
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "stage_name": "الفحص الموضوعي للأركان والأدلة",
+      "rules": [
+        {
+          "rule_id": "CRM-SUB-001",
+          "title": "وصف الواقعة وأركان الجريمة بحسب النص المتحقق",
+          "check_instruction": "استخرج وقائع الفعل كما وردت في الأوراق وفصلها عن التكييف القانوني، وتحقق من وضوح عناصر الواقعة والأركان المرتبطة بالنص العقابي المذكور أو المحتمل دون إصدار حكم بالإدانة أو البراءة.",
+          "required_fields": ["incident_facts", "alleged_offense_description"],
+          "severity_if_missing_or_flagged": "high",
+          "legal_hint": "لا يُعد التحليل الآلي حكماً بالإدانة أو البراءة، ويجب ربط كل ملاحظة بنص متحقق من قاعدة التشريعات."
+        },
+        {
+          "rule_id": "CRM-SUB-002",
+          "title": "الأقوال والأدلة المادية والفنية والإجراءات",
+          "check_instruction": "لخّص أقوال الأطراف والشهود والأدلة أو التقارير أو الكشوفات المرفقة، وأشر إلى مواطن التناقض بين الأقوال أو النقص في الأدلة أو الإجراءات الظاهرة في المستندات.",
+          "required_fields": ["statements_and_testimonies", "evidence_items"],
+          "severity_if_missing_or_flagged": "medium",
+          "legal_hint": "تُقارن الأدلة والأقوال بموضوعية وتُحال ملاحظات الفحص إلى صفحات المستندات."
+        }
+      ]
+    }
+  ],
+  "output_constraints": {
+    "forbid_automatic_nullity_claim": true,
+    "forbid_guilt_or_innocence_verdict": true,
+    "require_page_citation": true,
+    "unverified_law_fallback": "الحالة القانونية تحتاج تحققاً بشرياً من النص النافذ في الوقائع العراقية"
+  }
+}
