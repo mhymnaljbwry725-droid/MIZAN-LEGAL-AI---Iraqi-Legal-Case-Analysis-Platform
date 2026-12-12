@@ -180,3 +180,12 @@ export async function insertRecords(tableName, rows) {
     return { error: e };
   }
 }
+
+/** يعيد عميل Supabase (أو null إن لم يُدخل المفتاح) للاستخدام في الميزات الإضافية. */
+export async function getDb() {
+  try {
+    return await getClient();
+  } catch {
+    return null;
+  }
+}

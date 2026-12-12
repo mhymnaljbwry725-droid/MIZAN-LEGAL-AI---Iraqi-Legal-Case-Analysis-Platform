@@ -14,15 +14,27 @@
     <h1 class="brand-title">مِيزان | MIZAN LEGAL AI</h1>
     <p class="brand-subtitle">منصة قانونية عراقية للمواطنين والمحامين والباحثين القانونيين</p>
     <button class="nav-btn" id="theme-btn" style="margin-top:10px">🌙 الوضع الليلي</button>
+    <div class="row" style="margin-top:10px;justify-content:center">
+      <select id="mode-sel" aria-label="الواجهة" style="max-width:170px">
+        <option value="lawyer">واجهة المحامي</option>
+        <option value="citizen">واجهة المواطن</option>
+      </select>
+      <select id="lang-sel" aria-label="اللغة" style="max-width:150px">
+        <option value="ar">العربية</option>
+        <option value="ku">کوردی</option>
+        <option value="en">English</option>
+      </select>
+    </div>
   </header>
 
   <nav id="nav" aria-label="أقسام المنصة">
     <button class="nav-btn active" data-target="home">الرئيسية والحساب</button>
     <button class="nav-btn" data-target="encyclopedia">الموسوعة القانونية</button>
     <button class="nav-btn" data-target="advisor">المستشار</button>
-    <button class="nav-btn" data-target="gaps">كاشف الثغرات</button>
+    <button class="nav-btn" data-target="gaps" data-aud="lawyer">كاشف الثغرات</button>
     <button class="nav-btn" data-target="drafter">المحرر القانوني</button>
-    <button class="nav-btn" data-target="cases">إدارة القضايا</button>
+    <button class="nav-btn" data-target="cases" data-aud="lawyer">إدارة القضايا</button>
+    <button class="nav-btn" data-target="lawyers">دليل المحامين</button>
     <button class="nav-btn" data-target="tools">أدوات ومحفوظات</button>
   </nav>
 
@@ -103,7 +115,12 @@
         </select>
         <label for="advisor-q">الوقائع أو الاستفسار</label>
         <textarea id="advisor-q" placeholder="اكتب الوقائع أو سؤالك بوضوح..."></textarea>
-        <div class="actions"><button class="btn primary" id="advisor-run">تحليل والبحث في السجلات</button></div>
+        <div class="actions">
+          <button class="btn primary" id="advisor-run">تحليل والبحث في السجلات</button>
+          <button class="btn" id="advisor-ai">🤖 شرح بالذكاء الاصطناعي</button>
+        </div>
+        <p class="muted">الشرح بالذكاء الاصطناعي يتطلب تسجيل الدخول وتفعيل الدالة السحابية (راجع README)، ويعتمد فقط على السجلات الموجودة في قاعدتك.</p>
+        <div id="advisor-ai-out" class="output"></div>
         <div id="advisor-out" class="output"></div>
       </div>
     </section>
@@ -124,6 +141,13 @@
         <textarea id="gap-text" style="min-height:170px" placeholder="الصق النص هنا..."></textarea>
         <div class="actions"><button class="btn primary" id="gap-run">فحص المستند</button></div>
         <div id="gap-out" class="output"></div>
+      </div>
+      <div class="card">
+        <h2>تدقيق الاستشهادات القانونية</h2>
+        <p class="muted">الصق نصاً فيه استشهادات مثل «المادة 79 من قانون الإثبات رقم 107 لسنة 1979». يتحقق من وجود القانون في قاعدة بياناتك ومن وجود نص المادة في السجل وحالة نفاذه. ما لم يوجد في قاعدتك يُعرض «غير مؤكد» ولا يُعد خطأً بالضرورة.</p>
+        <textarea id="cite-text" style="min-height:140px" placeholder="الصق النص هنا..."></textarea>
+        <div class="actions"><button class="btn primary" id="cite-run">دقّق الاستشهادات</button></div>
+        <div id="cite-out" class="output"></div>
       </div>
     </section>
 
@@ -146,6 +170,37 @@
             <button class="btn" id="tpl-word">تنزيل Word</button>
           </div>
           <div class="disclaimer">مسودة أولية للمساعدة فقط. راجع المواد القانونية والأسماء والمبالغ قبل الاعتماد، ويفضّل عرضها على محامٍ مجاز.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>مولّد المذكرات الموجّه</h2>
+        <p class="muted">أجب عن الحقول وتُبنى مذكرة منظمة من إجاباتك فقط. لا تُضاف وقائع ولا مواد من عندنا: اكتب الأسانيد بعد التحقق منها (يمكنك مقارنتها بالموسوعة وتدقيقها من «كاشف الثغرات»).</p>
+        <div class="row">
+          <input id="mm-court" placeholder="المحكمة" />
+          <input id="mm-caseno" placeholder="رقم الدعوى" />
+        </div>
+        <div class="row">
+          <input id="mm-party" placeholder="اسم مقدّم المذكرة" />
+          <input id="mm-role" placeholder="صفته (مدعٍ / مدعى عليه / مستأنف...)" />
+          <input id="mm-opp" placeholder="اسم الخصم" />
+        </div>
+        <input id="mm-subject" placeholder="موضوع المذكرة (مثال: مذكرة جوابية)" />
+        <label for="mm-facts">الوقائع (كل واقعة في سطر)</label>
+        <textarea id="mm-facts"></textarea>
+        <label for="mm-def">الدفوع والأسباب (كل بند في سطر)</label>
+        <textarea id="mm-def"></textarea>
+        <label for="mm-bases">الأسانيد القانونية (كل سند في سطر)</label>
+        <textarea id="mm-bases"></textarea>
+        <label for="mm-req">الطلبات (كل طلب في سطر)</label>
+        <textarea id="mm-req"></textarea>
+        <div class="actions"><button class="btn primary" id="mm-build">إنشاء المذكرة</button></div>
+        <div id="mm-out" style="display:none">
+          <textarea id="mm-text" class="draft-output" style="min-height:300px"></textarea>
+          <div class="actions">
+            <button class="btn" id="mm-copy">نسخ</button>
+            <button class="btn" id="mm-print">طباعة / PDF</button>
+            <button class="btn" id="mm-word">تنزيل Word</button>
+          </div>
         </div>
       </div>
     </section>
@@ -178,6 +233,21 @@
           <label class="btn" style="margin:0">استيراد<input id="cases-import" type="file" accept="application/json" style="display:none" /></label>
         </div>
         <div id="cases-list" class="grid"></div>
+      </div>
+      <div class="card">
+        <h2>نسخ احتياطي سحابي وتقرير القضية</h2>
+        <p class="muted">النسخ السحابي يتطلب تسجيل الدخول وتشغيل ملف SQL الخاص بالمشروع (راجع README). تُخزَّن بيانات قضاياك في قاعدتك وحدك، ولا يراها غيرك بسياسة RLS، لكنها غير مشفّرة على مستوى القاعدة، فلا ترفع ما لا تريد تخزينه سحابياً.</p>
+        <div class="actions">
+          <button class="btn primary" id="cloud-up">⬆️ رفع قضاياي</button>
+          <button class="btn" id="cloud-down">⬇️ جلب من السحابة (يضيف الناقص)</button>
+        </div>
+        <p id="cloud-msg" class="status"></p>
+        <label for="rep-case">تقرير تطور قضية</label>
+        <select id="rep-case"></select>
+        <div class="actions">
+          <button class="btn" id="rep-print">طباعة / PDF</button>
+          <button class="btn" id="rep-word">تنزيل Word</button>
+        </div>
       </div>
     </section>
 
@@ -232,6 +302,42 @@
       </div>
 
       <div class="card">
+        <h2>حاسبة الفوائد والرسوم</h2>
+        <p class="muted">لا تتضمن الحاسبة نسباً قانونية مضمّنة: أدخل النسبة من النص القانوني أو الاتفاق. الفائدة بسيطة = المبلغ × النسبة السنوية × الأيام ÷ 365.</p>
+        <div class="row">
+          <input id="ci-p" type="number" min="0" step="any" placeholder="المبلغ" />
+          <input id="ci-r" type="number" min="0" step="any" placeholder="النسبة السنوية %" />
+        </div>
+        <div class="row">
+          <div><label for="ci-s">من تاريخ</label><input id="ci-s" type="date" /></div>
+          <div><label for="ci-e">إلى تاريخ</label><input id="ci-e" type="date" /></div>
+        </div>
+        <div class="actions"><button class="btn primary" id="ci-run">احسب الفائدة</button></div>
+        <div id="ci-out" class="output"></div>
+        <h3 style="margin-top:16px">رسم نسبي</h3>
+        <div class="row">
+          <input id="fe-a" type="number" min="0" step="any" placeholder="قيمة الدعوى" />
+          <input id="fe-r" type="number" min="0" step="any" placeholder="نسبة الرسم %" />
+          <input id="fe-m" type="number" min="0" step="any" placeholder="حد أدنى (اختياري)" />
+        </div>
+        <div class="actions"><button class="btn" id="fe-run">احسب الرسم</button></div>
+        <div id="fe-out" class="output"></div>
+      </div>
+
+      <div class="card">
+        <h2>استخراج النص من صورة (OCR)</h2>
+        <p class="muted">اختر صورة مستند (تصوير واضح ومستقيم). المعالجة تتم داخل متصفحك، وتُحمَّل حزمة اللغة العربية من الإنترنت أول مرة. راجع النص الناتج يدوياً فالدقة تتفاوت.</p>
+        <input id="ocr-file" type="file" accept="image/*" />
+        <div class="actions"><button class="btn primary" id="ocr-run">استخراج النص</button></div>
+        <p id="ocr-msg" class="status"></p>
+        <textarea id="ocr-text" style="min-height:160px" placeholder="سيظهر النص هنا..."></textarea>
+        <div class="actions">
+          <button class="btn" id="ocr-copy">نسخ</button>
+          <button class="btn" id="ocr-gap">إرسال إلى كاشف الثغرات</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>إضافة سجلات إلى الموسوعة</h2>
         <p class="muted">تتطلب تسجيل الدخول وسياسة RLS تسمح بالإضافة. أسماء الأعمدة المستخدمة: العنوان، النص، المصدر، تاريخ_التشريع، حالة_النفاذ. إن اختلفت أعمدة جدولك فسيظهر خطأ Supabase كما هو.</p>
         <div class="row">
@@ -262,6 +368,53 @@
         <p id="ad-msg" class="status"></p>
       </div>
     </section>
+
+    <!-- دليل المحامين -->
+    <section class="screen hidden" id="lawyers">
+      <div class="card">
+        <h2>دليل المحامين</h2>
+        <p class="muted">يعرض المحامين الذين وُثّق قيدهم من إدارة المنصة فقط. التوثيق يدوي بعد مطابقة رقم القيد مع نقابة المحامين، وليس تقييماً لجودة العمل.</p>
+        <div class="row">
+          <input id="lw-prov" placeholder="المحافظة" />
+          <input id="lw-spec" placeholder="الاختصاص (مثال: أحوال شخصية)" />
+        </div>
+        <div class="actions"><button class="btn primary" id="lw-load">عرض المحامين</button></div>
+        <p id="lw-status" class="status"></p>
+        <div id="lw-list" class="grid"></div>
+      </div>
+
+      <div class="card" data-aud="lawyer">
+        <h2>تسجيل ملفي كمحامٍ</h2>
+        <p class="muted">يتطلب تسجيل الدخول. يظهر ملفك للجمهور بعد توثيقه يدوياً، وتبقى الهاتف والبيانات المدخلة هنا ظاهرة لمن يطّلع على الدليل.</p>
+        <div class="row">
+          <input id="lr-name" placeholder="الاسم الكامل" />
+          <input id="lr-bar" placeholder="رقم القيد في نقابة المحامين" />
+        </div>
+        <div class="row">
+          <input id="lr-prov" placeholder="المحافظة" />
+          <input id="lr-courts" placeholder="المحاكم التي تعمل فيها" />
+        </div>
+        <input id="lr-spec" placeholder="الاختصاصات (افصل بفاصلة)" />
+        <input id="lr-exp" placeholder="الخبرة والشهادات" />
+        <input id="lr-phone" placeholder="هاتف التواصل (اختياري)" dir="ltr" />
+        <textarea id="lr-bio" placeholder="نبذة مختصرة"></textarea>
+        <div class="actions"><button class="btn primary" id="lr-save">حفظ ملفي</button></div>
+        <p id="lr-msg" class="status"></p>
+      </div>
+
+      <div class="card" data-aud="lawyer">
+        <h2>طلبات الاستشارة الواردة</h2>
+        <div class="actions"><button class="btn" id="rq-load">تحديث الطلبات</button></div>
+        <p id="rq-msg" class="status"></p>
+        <div id="rq-list" class="grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>طلباتي المرسلة</h2>
+        <div class="actions"><button class="btn" id="mq-load">عرض طلباتي</button></div>
+        <div id="mq-list" class="grid"></div>
+      </div>
+    </section>
   </main>
 
   <div id="print-area"></div>
@@ -269,5 +422,6 @@
   <footer>مِيزان | MIZAN LEGAL AI — معلومات وأدوات مساعدة وليست استشارة قانونية</footer>
 
   <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/extras.js"></script>
 </body>
 </html>
