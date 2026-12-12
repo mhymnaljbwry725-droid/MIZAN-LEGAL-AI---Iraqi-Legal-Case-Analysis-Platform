@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ميزان</title>
+
+  <!-- إعدادات PWA والأيقونات -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ميزان" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192x192.png" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background-color: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    #install-mizan-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    main {
+      padding: 24px 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. الشريط العلوي وزر التثبيت -->
+  <header>
+    <div class="brand">ميزان</div>
+    <button id="install-mizan-btn" type="button" hidden>تثبيت تطبيق ميزان</button>
+  </header>
+
+  <!-- 2. محتوى منصة ميزان الأساسي -->
+  <main id="app-content">
+    <h1>مرحباً بك في منصة ميزان</h1>
+    <p>ضع هنا محتوى موقع ميزان الحالي أو اربطه بصفحتك الحالية.</p>
+  </main>
+
+  <!-- 3. كود تشغيل زر التثبيت وتسجيل Service Worker -->
+  <script>
+    (() => {
+      // تسجيل Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+        });
+      }
+
+      // التحكم بزر التثبيت
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('install-mizan-btn');
+      if (!installBtn) return;
+
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      if (isStandalone) {
+        installBtn.hidden = true;
+        return;
+      }
+
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installBtn.hidden = false;
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        installBtn.disabled = true;
+        deferredInstallPrompt.prompt();
+
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+
+        if (outcome === 'accepted') {
+          installBtn.hidden = true;
+        } else {
+          installBtn.disabled = false;
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installBtn.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>
