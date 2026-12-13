@@ -32,6 +32,7 @@
     <button class="nav-btn" data-target="encyclopedia">الموسوعة القانونية</button>
     <button class="nav-btn" data-target="advisor">المستشار</button>
     <button class="nav-btn" data-target="gaps" data-aud="lawyer">كاشف الثغرات</button>
+    <button class="nav-btn" data-target="ruleset" data-aud="lawyer">فحص القضية حسب النوع</button>
     <button class="nav-btn" data-target="drafter">المحرر القانوني</button>
     <button class="nav-btn" data-target="cases" data-aud="lawyer">إدارة القضايا</button>
     <button class="nav-btn" data-target="lawyers">دليل المحامين</button>
@@ -157,6 +158,28 @@
         <div class="actions"><button class="btn primary" id="cite-run">دقّق الاستشهادات</button></div>
         <div id="cite-out" class="output"></div>
       </div>
+    </section>
+
+    <!-- فحص القضية حسب النوع -->
+    <section class="screen hidden" id="ruleset">
+      <div class="card">
+        <h2>فحص القضية حسب النوع</h2>
+        <p class="muted">قواعد تحليل مرتبة في مراحل لكل نوع قضية (شكلي واختصاص ومدد أولاً، ثم الموضوع والإثبات). حدّد حالة كل قاعدة ثم أنشئ تقريراً بالنواقص. إرشادي ولا يدّعي بطلاناً ولا حكماً.</p>
+        <label for="rs-type">نوع القضية</label>
+        <select id="rs-type"></select>
+        <div id="rs-rules" class="output"></div>
+        <div class="actions">
+          <button class="btn primary" id="rs-report">إنشاء تقرير النواقص</button>
+          <button class="btn" id="rs-reset">مسح الحالات</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>تحليل نص القضية بالذكاء الاصطناعي</h2>
+        <p class="muted">الصق وقائع القضية أو نص الدعوى ليُحلَّل وفق قواعد النوع المختار أعلاه. يتطلب تسجيل الدخول والدالة السحابية.</p>
+        <textarea id="rs-text" style="min-height:150px" placeholder="الصق نص القضية هنا..."></textarea>
+        <div class="actions"><button class="btn" id="rs-ai">🤖 حلّل وفق القواعد</button></div>
+      </div>
+      <div id="rs-out" class="output"></div>
     </section>
 
     <!-- المحرر -->
@@ -474,5 +497,6 @@
   <script type="module" src="./src/app.js"></script>
   <script type="module" src="./src/extras.js"></script>
   <script type="module" src="./src/docscheck.js"></script>
+  <script type="module" src="./src/ruleset-ui.js"></script>
 </body>
 </html>

@@ -1,0 +1,139 @@
+/**
+ * شاشة «فحص القضية حسب النوع»: تعرض أوامر التحليل (RULESETS) كمراحل وقواعد،
+ * يحدد المستخدم حالة كل قاعدة، ثم يُنتج تقريراً بالنواقص مرتبة بالأهمية.
+ * اختيارياً: تحليل نص القضية بالذكاء الاصطناعي وفق نفس القواعد (دالة mizan-ai).
+ */
+import { RULESETS, FIELD_LABELS } from './rulesets.js';
+import { getDb, isSupabaseConfigured, getCurrentSessionAndUser } from './lib/supabase.js';
+import { esc } from './lib/text.js';
+
+const $ = (s) => document.querySelector(s);
+const STATUS = [
+  ['', 'لم يُفحص'],
+  ['ok', 'مستوفى'],
+  ['gap', 'ناقص / يحتاج تحققاً'],
+  ['na', 'لا ينطبق'],
+];
+const SEV = { high: ['مهمة', 'bad', 0], medium: ['متوسطة', 'warn', 1], low: ['منخفضة', 'ok', 2] };
+const storeKey = (t) => 'mizan-rs-' + t;
+
+const sel = $('#rs-type');
+Object.entries(RULESETS).forEach(([k, v]) => {
+  const o = document.createElement('option');
+  o.value = k; o.textContent = v.label;
+  sel.appendChild(o);
+});
+
+function load(t) { try { return JSON.parse(localStorage.getItem(storeKey(t))) || {}; } catch { return {}; } }
+function save(t, st) { try { localStorage.setItem(storeKey(t), JSON.stringify(st)); } catch {} }
+const allRules = (rs) => rs.data.execution_pipeline.flatMap((s) => s.rules.map((r) => ({ ...r, stage: s })));
+
+function render() {
+  const t = sel.value;
+  const rs = RULESETS[t];
+  const st = load(t);
+  const box = $('#rs-rules');
+  box.innerHTML = '';
+  const m = rs.data.ruleset_metadata;
+  const laws = document.createElement('div');
+  laws.className = 'item';
+  laws.innerHTML = `<h3>القوانين المرجعية</h3><div class="body">${esc(m.applicable_laws.join('\n'))}</div>
+    <div class="meta">${esc(rs.data.output_constraints.unverified_law_fallback)}</div>`;
+  box.appendChild(laws);
+
+  rs.data.execution_pipeline.forEach((stage) => {
+    const h = document.createElement('h3');
+    h.textContent = `المرحلة ${stage.stage}: ${stage.stage_name}`;
+    box.appendChild(h);
+    stage.rules.forEach((r) => {
+      const [sevTxt, sevCls] = SEV[r.severity_if_missing_or_flagged] || SEV.medium;
+      const cur = st[r.rule_id] || { s: '', n: '' };
+      const el = document.createElement('div');
+      el.className = 'item';
+      el.innerHTML = `<h3>${esc(r.title)} <span class="badge ${sevCls}">${sevTxt}</span></h3>
+        <div class="body">${esc(r.check_instruction)}</div>
+        <div class="meta"><b>المطلوب:</b> ${esc(r.required_fields.map((f) => FIELD_LABELS[f] || f).join('، '))}</div>
+        <div class="meta"><b>تنبيه قانوني:</b> ${esc(r.legal_hint)}</div>
+        <div class="row" style="margin-top:8px">
+          <select data-id="${esc(r.rule_id)}" class="rs-s">${STATUS.map(([v, l]) => `<option value="${v}"${v === cur.s ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <input data-id="${esc(r.rule_id)}" class="rs-n" placeholder="ملاحظة (اختياري)" value="${esc(cur.n)}" />
+        </div>`;
+      box.appendChild(el);
+    });
+  });
+
+  box.querySelectorAll('.rs-s, .rs-n').forEach((c) => c.addEventListener('change', () => {
+    const s = load(t);
+    const id = c.dataset.id;
+    s[id] = s[id] || { s: '', n: '' };
+    s[id][c.classList.contains('rs-s') ? 's' : 'n'] = c.value;
+    save(t, s);
+  }));
+  $('#rs-out').innerHTML = '';
+}
+sel.addEventListener('change', render);
+render();
+
+$('#rs-report').addEventListener('click', () => {
+  const t = sel.value;
+  const rs = RULESETS[t];
+  const st = load(t);
+  const rules = allRules(rs);
+  const gaps = rules.filter((r) => (st[r.rule_id]?.s) === 'gap');
+  const pending = rules.filter((r) => !st[r.rule_id]?.s);
+  const done = rules.filter((r) => st[r.rule_id]?.s === 'ok').length;
+  const bySev = (a, b) => (SEV[a.severity_if_missing_or_flagged]?.[2] ?? 1) - (SEV[b.severity_if_missing_or_flagged]?.[2] ?? 1);
+  gaps.sort(bySev); pending.sort(bySev);
+
+  const line = (r) => {
+    const [sevTxt, sevCls] = SEV[r.severity_if_missing_or_flagged] || SEV.medium;
+    const note = st[r.rule_id]?.n;
+    return `<div class="item"><h3>${esc(r.title)} <span class="badge ${sevCls}">${sevTxt}</span></h3>
+      <div class="body">${esc(r.legal_hint)}${note ? '\nملاحظتك: ' + esc(note) : ''}</div>
+      <div class="meta"><b>أكمل:</b> ${esc(r.required_fields.map((f) => FIELD_LABELS[f] || f).join('، '))}</div></div>`;
+  };
+  $('#rs-out').innerHTML =
+    `<div class="item"><h3>ملخص الفحص — ${esc(rs.label)}</h3><div class="body">مستوفى: ${done} من ${rules.length}\nنواقص: ${gaps.length}\nلم يُفحص: ${pending.length}</div></div>`
+    + (gaps.length ? '<h3>النواقص (الأهم أولاً)</h3>' + gaps.map(line).join('') : '')
+    + (pending.length ? '<h3>قواعد لم تُفحص بعد</h3>' + pending.map(line).join('') : '')
+    + '<div class="disclaimer">الفحص إرشادي ولا يدّعي بطلاناً ولا حكماً بنتيجة. تحقق من النص النافذ وراجع محامياً مجازاً.</div>';
+});
+
+$('#rs-reset').addEventListener('click', () => {
+  if (!confirm('مسح كل الحالات والملاحظات لهذا النوع؟')) return;
+  try { localStorage.removeItem(storeKey(sel.value)); } catch {}
+  render();
+});
+
+$('#rs-ai').addEventListener('click', async () => {
+  const out = $('#rs-out');
+  const caseText = $('#rs-text').value.trim();
+  if (caseText.length < 40) { out.innerHTML = '<div class="item">الصق وقائع القضية أو نص الدعوى أولاً (40 حرفاً على الأقل).</div>'; return; }
+  if (!isSupabaseConfigured()) { out.innerHTML = '<div class="item">أدخل مفتاح Supabase من «الرئيسية والحساب» أولاً.</div>'; return; }
+  const { user } = await getCurrentSessionAndUser();
+  if (!user) { out.innerHTML = '<div class="item">سجّل الدخول أولاً من «الرئيسية والحساب».</div>'; return; }
+  const rs = RULESETS[sel.value];
+  out.innerHTML = '<div class="item">جاري التحليل وفق قواعد ' + esc(rs.label) + '...</div>';
+  const d = rs.data;
+  const ruleset = {
+    case_type: d.ruleset_metadata.case_type,
+    applicable_laws: d.ruleset_metadata.applicable_laws,
+    rules: allRules(rs).map((r) => ({
+      rule_id: r.rule_id, stage: r.stage.stage_name, title: r.title,
+      check_instruction: r.check_instruction, required_fields: r.required_fields,
+      severity: r.severity_if_missing_or_flagged, legal_hint: r.legal_hint,
+    })),
+    output_constraints: d.output_constraints,
+  };
+  const db = await getDb();
+  const { data, error } = await db.functions.invoke('mizan-ai', {
+    body: { mode: 'ruleset', caseType: rs.label, caseText, ruleset },
+  });
+  if (error || !data?.answer) {
+    out.innerHTML = '<div class="item">تعذّر التحليل بالذكاء الاصطناعي. غالباً الدالة السحابية لم تُحدَّث/تُنشر بعد (راجع README). التفاصيل: '
+      + esc(error?.message || data?.error || 'لا توجد إجابة') + '</div>';
+    return;
+  }
+  out.innerHTML = `<div class="item"><h3>تحليل آلي وفق قواعد ${esc(rs.label)}</h3><div class="body">${esc(data.answer)}</div></div>
+    <div class="disclaimer">تحليل آلي قد يخطئ ويعتمد على النص الذي لصقته فقط. ليس رأياً قانونياً؛ تحقق من النصوص النافذة وراجع محامياً مجازاً.</div>`;
+});

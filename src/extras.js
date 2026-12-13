@@ -102,11 +102,11 @@ const NAV = {
   },
   en: {
     home: 'Home & Account', encyclopedia: 'Legal Encyclopedia', advisor: 'Advisor', gaps: 'Gap Detector',
-    drafter: 'Legal Drafter', cases: 'Case Management', lawyers: 'Lawyers Directory', docscheck: 'Document Check', tools: 'Tools & Saved',
+    ruleset: 'Case Type Review', drafter: 'Legal Drafter', cases: 'Case Management', lawyers: 'Lawyers Directory', docscheck: 'Document Check', tools: 'Tools & Saved',
   },
   ku: {
     home: 'ماڵەوە و هەژمار', encyclopedia: 'ئینسایکلۆپیدیای یاسایی', advisor: 'ڕاوێژکار', gaps: 'دۆزەرەوەی کەلێنەکان',
-    drafter: 'نووسینی یاسایی', cases: 'بەڕێوەبردنی دۆسیەکان', lawyers: 'ڕێبەری پارێزەران', docscheck: 'پشکنینی بەڵگەنامە', tools: 'ئامراز و پاشەکەوتکراو',
+    ruleset: 'پشکنینی دۆسیە بەپێی جۆر', drafter: 'نووسینی یاسایی', cases: 'بەڕێوەبردنی دۆسیەکان', lawyers: 'ڕێبەری پارێزەران', docscheck: 'پشکنینی بەڵگەنامە', tools: 'ئامراز و پاشەکەوتکراو',
   },
 };
 
@@ -116,7 +116,7 @@ function applyMode(mode) {
   $('#mode-sel').value = m;
   try { localStorage.setItem(MODE_KEY, m); } catch { /* ignore */ }
   const cur = location.hash.slice(1);
-  if (m === 'citizen' && (cur === 'gaps' || cur === 'cases')) $('#nav [data-target="home"]').click();
+  if (m === 'citizen' && (cur === 'gaps' || cur === 'cases' || cur === 'ruleset')) $('#nav [data-target="home"]').click();
 }
 
 function applyLang(lang) {
