@@ -6,6 +6,7 @@
 import { RULESETS, FIELD_LABELS } from './rulesets.js';
 import { getDb, isSupabaseConfigured, getCurrentSessionAndUser } from './lib/supabase.js';
 import { esc } from './lib/text.js';
+import { REPORT_CSS, REPORT_DISCLAIMER } from './report-template.js';
 
 const $ = (s) => document.querySelector(s);
 const STATUS = [
@@ -136,4 +137,48 @@ $('#rs-ai').addEventListener('click', async () => {
   }
   out.innerHTML = `<div class="item"><h3>تحليل آلي وفق قواعد ${esc(rs.label)}</h3><div class="body">${esc(data.answer)}</div></div>
     <div class="disclaimer">تحليل آلي قد يخطئ ويعتمد على النص الذي لصقته فقط. ليس رأياً قانونياً؛ تحقق من النصوص النافذة وراجع محامياً مجازاً.</div>`;
+});
+
+/* ---------- تقرير أولي قابل للطباعة (بتصميم الملف الأصلي «م») ---------- */
+$('#rs-print').addEventListener('click', () => {
+  const t = sel.value;
+  const rs = RULESETS[t];
+  const st = load(t);
+  const rules = allRules(rs);
+  const val = (id) => ($(id)?.value || '').trim();
+  const sevAr = { high: 'مهمة', medium: 'متوسطة', low: 'منخفضة' };
+  const flagged = rules.filter((r) => st[r.rule_id]?.s === 'gap');
+  const pending = rules.filter((r) => !st[r.rule_id]?.s);
+  const card = (r) => {
+    const sev = r.severity_if_missing_or_flagged;
+    const note = st[r.rule_id]?.n;
+    return `<div class="finding-card"><div><span class="badge badge-${esc(sev)}">${sevAr[sev] || ''}</span> <strong>${esc(r.title)}</strong></div>
+      <p style="margin:6px 0 4px">${esc(r.check_instruction)}${note ? '<br>ملاحظة: ' + esc(note) : ''}</p>
+      <div style="font-size:9pt;color:#475569"><strong>ما يلزم للتحقق:</strong> ${esc(r.legal_hint)}</div>
+      <div class="citation-tag">قاعدة التدقيق: ${esc(r.rule_id)}</div></div>`;
+  };
+  const questions = [...new Set([...flagged, ...pending].flatMap((r) => r.required_fields.map((f) => FIELD_LABELS[f] || f)))];
+  const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير تحليل أولي – ميزان</title><style>${REPORT_CSS}</style></head><body>
+<div class="cover-header"><div class="brand">MIZAN LEGAL AI | مِيزان</div>
+<h1>تقرير الفحص الأولي حسب نوع القضية</h1>
+<div style="font-size:9.5pt;color:#e2e8f0">معرف القضية: <strong>${esc(val('#rs-code') || '—')}</strong> &nbsp;|&nbsp; تاريخ الإصدار: <strong>${new Date().toLocaleDateString('ar-IQ')}</strong></div></div>
+<div class="meta-grid"><div class="meta-row">
+<div class="meta-cell"><strong>نوع الدعوى</strong>${esc(rs.label)}</div>
+<div class="meta-cell"><strong>المحافظة</strong>${esc(val('#rs-gov') || '—')}</div>
+<div class="meta-cell"><strong>المحكمة</strong>${esc(val('#rs-court') || '—')}</div></div></div>
+<div class="disclaimer-box">${REPORT_DISCLAIMER}</div>
+<h2 class="section-title">1. ملخص الوقائع (كما أدخله المستخدم)</h2><p>${esc(val('#rs-summary') || 'لم يُدخَل ملخص.').replace(/\n/g, '<br>')}</p>
+<h2 class="section-title">2. نتيجة فحص القواعد</h2>
+<p>إجمالي القواعد: ${rules.length} | مستوفاة: ${rules.filter((r) => st[r.rule_id]?.s === 'ok').length} | نواقص: ${flagged.length} | لم تُفحص: ${pending.length}</p>
+${flagged.length ? flagged.map(card).join('') : '<p>لم تُسجَّل نواقص.</p>'}
+${pending.length ? '<h3>قواعد لم تُفحص بعد</h3>' + pending.map(card).join('') : ''}
+<h2 class="section-title">3. بيانات يُستحسن استكمالها</h2>
+<ul>${questions.map((q) => `<li>${esc(q)}</li>`).join('') || '<li>لا شيء.</li>'}</ul>
+<p style="font-size:9pt;color:#475569">القوانين المرجعية: ${esc(rs.data.ruleset_metadata.applicable_laws.join('، '))}. ${esc(rs.data.output_constraints.unverified_law_fallback)}.</p>
+</body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'text/html;charset=utf-8' }));
+  a.download = 'mizan-report-' + t + '.html';
+  document.body.appendChild(a); a.click(); a.remove();
 });

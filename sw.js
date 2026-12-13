@@ -1,6 +1,6 @@
-const CACHE = 'mizan-v7';
+const CACHE = 'mizan-v9';
 const SHELL = ['./', './index.html', './src/styles.css', './src/app.js', './src/gaps.js', './src/templates.js',
-  './src/lib/text.js', './src/glossary.js', './src/diff.js', './src/checklists.js', './src/lib/supabase.js', './src/lib/calc.js', './src/lib/forensics.js', './src/docscheck.js', './src/config.js', './src/extras.js', './src/rulesets.js', './src/ruleset-ui.js', './manifest.webmanifest', './icon.svg'];
+  './src/lib/text.js', './src/glossary.js', './src/diff.js', './src/checklists.js', './src/lib/supabase.js', './src/lib/calc.js', './src/lib/forensics.js', './src/docscheck.js', './src/config.js', './src/extras.js', './src/rulesets.js', './src/ruleset-ui.js', './src/learn-data.js', './src/learn-ui.js', './src/report-template.js', './src/install.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));

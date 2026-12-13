@@ -102,11 +102,11 @@ const NAV = {
   },
   en: {
     home: 'Home & Account', encyclopedia: 'Legal Encyclopedia', advisor: 'Advisor', gaps: 'Gap Detector',
-    ruleset: 'Case Type Review', drafter: 'Legal Drafter', cases: 'Case Management', lawyers: 'Lawyers Directory', docscheck: 'Document Check', tools: 'Tools & Saved',
+    ruleset: 'Case Type Review', learn: 'Learning & Simulation', drafter: 'Legal Drafter', cases: 'Case Management', lawyers: 'Lawyers Directory', docscheck: 'Document Check', tools: 'Tools & Saved',
   },
   ku: {
     home: 'ماڵەوە و هەژمار', encyclopedia: 'ئینسایکلۆپیدیای یاسایی', advisor: 'ڕاوێژکار', gaps: 'دۆزەرەوەی کەلێنەکان',
-    ruleset: 'پشکنینی دۆسیە بەپێی جۆر', drafter: 'نووسینی یاسایی', cases: 'بەڕێوەبردنی دۆسیەکان', lawyers: 'ڕێبەری پارێزەران', docscheck: 'پشکنینی بەڵگەنامە', tools: 'ئامراز و پاشەکەوتکراو',
+    ruleset: 'پشکنینی دۆسیە بەپێی جۆر', learn: 'فێربوون و شبیهسازی', drafter: 'نووسینی یاسایی', cases: 'بەڕێوەبردنی دۆسیەکان', lawyers: 'ڕێبەری پارێزەران', docscheck: 'پشکنینی بەڵگەنامە', tools: 'ئامراز و پاشەکەوتکراو',
   },
 };
 

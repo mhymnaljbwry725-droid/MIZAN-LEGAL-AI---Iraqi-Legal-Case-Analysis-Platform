@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#102b46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ميزان" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <title>مِيزان | MIZAN LEGAL AI — المنصة القانونية العراقية</title>
@@ -14,6 +17,7 @@
     <h1 class="brand-title">مِيزان | MIZAN LEGAL AI</h1>
     <p class="brand-subtitle">منصة قانونية عراقية للمواطنين والمحامين والباحثين القانونيين</p>
     <button class="nav-btn" id="theme-btn" style="margin-top:10px">🌙 الوضع الليلي</button>
+    <button class="nav-btn" id="install-mizan-btn" type="button" style="margin-top:10px;display:none">⬇️ تثبيت التطبيق</button>
     <div class="row" style="margin-top:10px;justify-content:center">
       <select id="mode-sel" aria-label="الواجهة" style="max-width:170px">
         <option value="lawyer">واجهة المحامي</option>
@@ -33,6 +37,7 @@
     <button class="nav-btn" data-target="advisor">المستشار</button>
     <button class="nav-btn" data-target="gaps" data-aud="lawyer">كاشف الثغرات</button>
     <button class="nav-btn" data-target="ruleset" data-aud="lawyer">فحص القضية حسب النوع</button>
+    <button class="nav-btn" data-target="learn">التعلم والمحاكاة</button>
     <button class="nav-btn" data-target="drafter">المحرر القانوني</button>
     <button class="nav-btn" data-target="cases" data-aud="lawyer">إدارة القضايا</button>
     <button class="nav-btn" data-target="lawyers">دليل المحامين</button>
@@ -168,8 +173,16 @@
         <label for="rs-type">نوع القضية</label>
         <select id="rs-type"></select>
         <div id="rs-rules" class="output"></div>
+        <details>
+          <summary>بيانات للتقرير المطبوع (اختياري)</summary>
+          <input id="rs-code" placeholder="معرف القضية" />
+          <input id="rs-gov" placeholder="المحافظة" />
+          <input id="rs-court" placeholder="المحكمة" />
+          <textarea id="rs-summary" placeholder="ملخص الوقائع"></textarea>
+        </details>
         <div class="actions">
           <button class="btn primary" id="rs-report">إنشاء تقرير النواقص</button>
+          <button class="btn" id="rs-print">تنزيل تقرير للطباعة (HTML)</button>
           <button class="btn" id="rs-reset">مسح الحالات</button>
         </div>
       </div>
@@ -180,6 +193,115 @@
         <div class="actions"><button class="btn" id="rs-ai">🤖 حلّل وفق القواعد</button></div>
       </div>
       <div id="rs-out" class="output"></div>
+    </section>
+
+    <!-- التعلم والمحاكاة -->
+    <section class="screen hidden" id="learn">
+      <div class="card">
+        <h2>التعلم والمحاكاة</h2>
+        <p class="muted">دورة تدريبية للمحامي المبتدئ وطلبة القانون، ومحاضرات مبسّطة، وتدريب على التصرف أمام القاضي. المحتوى تثقيفي وليس استشارة قانونية.</p>
+        <div id="ln-tabs" class="row">
+          <button class="nav-btn active" data-tab="ln-course">الدورة</button>
+          <button class="nav-btn" data-tab="ln-lectures">المحاضرات</button>
+          <button class="nav-btn" data-tab="ln-sim">محاكاة الجلسة</button>
+        </div>
+      </div>
+
+      <div class="ln-tab" id="ln-course">
+        <div class="card">
+          <h2>دورة المحامي المبتدئ (6 أسابيع)</h2>
+          <p class="status"><span id="ln-progress-text">0 / 18 محاضرة</span></p>
+          <div style="height:10px;background:var(--border);border-radius:6px;overflow:hidden"><div id="ln-progress-fill" style="height:100%;width:0;background:var(--ok)"></div></div>
+          <div id="ln-weeks" class="row" style="margin-top:10px"></div>
+          <h3 id="ln-week-title"></h3>
+          <div id="ln-lessons" class="output"></div>
+        </div>
+        <div class="card">
+          <h2>نماذج إرشادية</h2>
+          <div id="ln-templates" class="output"></div>
+        </div>
+      </div>
+
+      <div class="ln-tab hidden" id="ln-lectures">
+        <div class="card">
+          <h2>المحاضرات والشرح المبسّط</h2>
+          <label for="ln-lec-select">اختر المحاضرة</label>
+          <select id="ln-lec-select"></select>
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ln-deaf" checked style="width:auto" /> نص بديل مبسّط (للصم والبكم)</label>
+          <div class="item">
+            <h3 id="ln-lec-title"></h3>
+            <div class="meta" id="ln-lec-meta"></div>
+            <svg viewBox="0 0 640 125" width="100%" height="115" role="img" aria-label="رسم توضيحي للمادة القانونية">
+              <rect x="20" y="22" width="180" height="76" rx="10" fill="#173259" />
+              <text x="110" y="53" fill="#fff" font-size="13" text-anchor="middle">النص القانوني</text>
+              <text id="ln-s1" x="110" y="76" fill="#cbd5e1" font-size="11" text-anchor="middle"></text>
+              <line x1="205" y1="60" x2="235" y2="60" stroke="#0f766e" stroke-width="3" />
+              <rect x="240" y="22" width="180" height="76" rx="10" fill="#0f766e" />
+              <text x="330" y="53" fill="#fff" font-size="13" text-anchor="middle">الشرح المبسّط</text>
+              <text id="ln-s2" x="330" y="76" fill="#ccfbf1" font-size="11" text-anchor="middle"></text>
+              <line x1="425" y1="60" x2="455" y2="60" stroke="#b45309" stroke-width="3" />
+              <rect x="460" y="22" width="160" height="76" rx="10" fill="#b45309" />
+              <text x="540" y="53" fill="#fff" font-size="13" text-anchor="middle">تطبيق الطالب</text>
+              <text id="ln-s3" x="540" y="76" fill="#fef3c7" font-size="11" text-anchor="middle"></text>
+            </svg>
+            <div class="body" id="ln-lec-text"></div>
+            <div class="meta" id="ln-caption"></div>
+          </div>
+          <details>
+            <summary>إضافة محاضرة جديدة (تُحفظ على جهازك)</summary>
+            <input id="ln-new-title" placeholder="عنوان المحاضرة" />
+            <input id="ln-new-author" placeholder="اسم المحاضر وتخصصه" />
+            <textarea id="ln-new-notes" placeholder="ملخص الفكرة أو المادة القانونية..."></textarea>
+            <div class="actions"><button class="btn" id="ln-lec-add">إضافة المحاضرة</button></div>
+          </details>
+        </div>
+        <div class="card">
+          <h2>حاسبة دعم الطالب</h2>
+          <p class="muted">حساب فقط: لا يوجد تسجيل ولا دفع داخل التطبيق.</p>
+          <p>رسوم المحاضرة المقدّرة: <b id="ln-price"></b></p>
+          <select id="ln-tier">
+            <option value="1">مشاركة كاملة (100%)</option>
+            <option value="0.5">دعم جزئي (الطالب 50% والصندوق 50%)</option>
+            <option value="0">دعم كامل من الصندوق</option>
+          </select>
+          <p>يدفعه الطالب: <b id="ln-pays"></b> — يغطيه الصندوق: <b id="ln-fund"></b></p>
+        </div>
+        <div class="card">
+          <h2>حاسبة توزيع العوائد</h2>
+          <label for="ln-rev">إجمالي العائد ($)</label><input type="number" id="ln-rev" value="100" min="0" />
+          <label for="ln-lp">نسبة المحاضر (%)</label><input type="number" id="ln-lp" value="65" min="0" max="100" />
+          <label for="ln-sp">نسبة دعم الطلاب (%)</label><input type="number" id="ln-sp" value="15" min="0" max="100" />
+          <p>المحاضر: <b id="ln-out-l"></b><br>المنصة: <b id="ln-out-p"></b><br>صندوق الطلاب: <b id="ln-out-s"></b></p>
+        </div>
+      </div>
+
+      <div class="ln-tab hidden" id="ln-sim">
+        <div class="card">
+          <h2>محاكاة التفاعل مع القاضي</h2>
+          <div id="ln-role" class="row">
+            <button class="btn primary" data-role="lawyer">مسار المحامي</button>
+            <button class="btn" data-role="citizen">مسار المواطن</button>
+            <button class="btn" id="ln-sim-next">السيناريو التالي</button>
+          </div>
+          <svg viewBox="0 0 600 150" width="100%" height="130" role="img" aria-label="رسم توضيحي لقاعة المحكمة">
+            <rect x="180" y="12" width="240" height="36" rx="8" fill="#1b365d" />
+            <text x="300" y="35" fill="#fff" font-size="15" text-anchor="middle">منصة القضاء</text>
+            <line x1="300" y1="48" x2="300" y2="95" stroke="#b8860b" stroke-width="2" stroke-dasharray="5,4" />
+            <rect x="210" y="98" width="180" height="38" rx="8" fill="#e5e7eb" stroke="#1b365d" />
+            <text x="300" y="122" fill="#1f2937" font-size="14" text-anchor="middle">أنت أمام القاضي</text>
+          </svg>
+          <h3 id="ln-sim-title"></h3>
+          <p id="ln-sim-desc"></p>
+          <div id="ln-sim-choices" class="output"></div>
+          <div id="ln-sim-fb"></div>
+        </div>
+        <div class="card">
+          <h2>أسئلة عن الجلسة</h2>
+          <input id="ln-q-input" placeholder="اكتب سؤالك باختصار..." />
+          <div class="actions"><button class="btn" id="ln-q-add">تسجيل السؤال</button></div>
+          <div id="ln-q-list" class="output"></div>
+        </div>
+      </div>
     </section>
 
     <!-- المحرر -->
@@ -498,5 +620,7 @@
   <script type="module" src="./src/extras.js"></script>
   <script type="module" src="./src/docscheck.js"></script>
   <script type="module" src="./src/ruleset-ui.js"></script>
+  <script type="module" src="./src/learn-ui.js"></script>
+  <script type="module" src="./src/install.js"></script>
 </body>
 </html>

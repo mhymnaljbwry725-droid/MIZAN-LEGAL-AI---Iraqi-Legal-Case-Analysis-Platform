@@ -171,3 +171,5 @@ footer {
 
 /* واجهة المواطن: إخفاء أدوات المحامي */
 [data-mode="citizen"] [data-aud="lawyer"] { display: none !important; }
+
+.ln-tab.hidden { display: none; }
