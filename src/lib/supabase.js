@@ -198,3 +198,18 @@ export async function getDb() {
     return null;
   }
 }
+
+/**
+ * يستخرج رسالة عربية مفهومة من خطأ استدعاء دالة mizan-ai.
+ * supabase-js يُرجع رسالة عامة عند أي حالة غير 2xx، فنقرأ نص الاستجابة (مثل 429 عند بلوغ الحد اليومي).
+ */
+export async function aiErrorMessage(error, data) {
+  try {
+    const res = error?.context;
+    if (res && typeof res.json === 'function') {
+      const body = await res.json();
+      if (body?.error) return body.error;
+    }
+  } catch {}
+  return data?.error || error?.message || 'لا توجد إجابة';
+}

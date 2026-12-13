@@ -4,7 +4,7 @@
  * مولّد المذكرات، حاسبة الفوائد والرسوم، OCR، نسخ القضايا السحابي وتقريرها، دليل المحامين.
  */
 import {
-  SUPABASE_URL, ALLOWED_TABLES, getAnonKey, getDb, getEmbeddedKey, isSupabaseConfigured, getCurrentSessionAndUser, fetchAllLegalRecords } from './lib/supabase.js';
+  SUPABASE_URL, ALLOWED_TABLES, getAnonKey, getDb, getEmbeddedKey, isSupabaseConfigured, getCurrentSessionAndUser, fetchAllLegalRecords, aiErrorMessage } from './lib/supabase.js';
 import { esc, norm, tokenize, pickField } from './lib/text.js';
 import {
   calcInterest, calcFee, buildMemo, extractCitations, findLawRecord, articlePresent, fmtNum,
@@ -176,7 +176,7 @@ $('#advisor-ai').addEventListener('click', async () => {
   });
   if (error || !data?.answer) {
     out.innerHTML = note('تعذّر الشرح بالذكاء الاصطناعي. غالباً الدالة السحابية غير منشورة بعد (راجع README ← «تفعيل المساعد الذكي»). التفاصيل: '
-      + esc(error?.message || data?.error || 'لا توجد إجابة') + '<br>يمكنك استخدام زر «تحليل والبحث في السجلات» بدلاً منه.');
+      + esc(await aiErrorMessage(error, data)) + '<br>يمكنك استخدام زر «تحليل والبحث في السجلات» بدلاً منه.');
     return;
   }
   const srcs = top.map((r, i) =>

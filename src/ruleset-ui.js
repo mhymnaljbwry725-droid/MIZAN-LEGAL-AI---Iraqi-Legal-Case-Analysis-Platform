@@ -4,7 +4,7 @@
  * اختيارياً: تحليل نص القضية بالذكاء الاصطناعي وفق نفس القواعد (دالة mizan-ai).
  */
 import { RULESETS, FIELD_LABELS } from './rulesets.js';
-import { getDb, isSupabaseConfigured, getCurrentSessionAndUser } from './lib/supabase.js';
+import { getDb, isSupabaseConfigured, getCurrentSessionAndUser, aiErrorMessage } from './lib/supabase.js';
 import { esc } from './lib/text.js';
 import { REPORT_CSS, REPORT_DISCLAIMER } from './report-template.js';
 
@@ -132,7 +132,7 @@ $('#rs-ai').addEventListener('click', async () => {
   });
   if (error || !data?.answer) {
     out.innerHTML = '<div class="item">تعذّر التحليل بالذكاء الاصطناعي. غالباً الدالة السحابية لم تُحدَّث/تُنشر بعد (راجع README). التفاصيل: '
-      + esc(error?.message || data?.error || 'لا توجد إجابة') + '</div>';
+      + esc(await aiErrorMessage(error, data)) + '</div>';
     return;
   }
   out.innerHTML = `<div class="item"><h3>تحليل آلي وفق قواعد ${esc(rs.label)}</h3><div class="body">${esc(data.answer)}</div></div>

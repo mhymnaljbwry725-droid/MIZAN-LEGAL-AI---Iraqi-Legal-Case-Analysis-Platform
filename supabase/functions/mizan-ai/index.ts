@@ -27,6 +27,27 @@ const SYSTEM_RULESET = `أنت مساعد قانوني داخل منصة «مي�
 - التزم بـ output_constraints: لا تدّعِ بطلاناً تلقائياً، ولا تُصدر حكماً بالإدانة أو البراءة، وأشِر إلى موضع الاستناد في النص عند الإمكان.
 - أجب بالعربية بإيجاز منظّم، وانصح بمراجعة محامٍ مجاز في النهاية.`;
 
+// حد الاستهلاك لكل مستخدم: 20 طلباً كل 24 ساعة (الدالة consume_mizan_ai_quota في 005_mizan_ai_security.sql).
+const AI_DAILY_LIMIT = 20;
+
+// تستهلك طلباً واحداً من حصة المستخدم الحالي. تُستدعى بعد التحقق من صحة الطلب وقبل الاتصال بالنموذج.
+// عند أي خلل في فحص الحصة نمنع الطلب (الفشل مغلق) بدل ترك الاستهلاك مفتوحاً.
+async function checkQuota(supa: ReturnType<typeof createClient>): Promise<Response | null> {
+  const { data, error } = await supa.rpc('consume_mizan_ai_quota', { p_max_requests: AI_DAILY_LIMIT });
+  const q = data as { allowed?: boolean; limit?: number; reset_at?: string } | null;
+  if (error || !q) return json({ error: 'تعذّر التحقق من حد الاستخدام. حاول لاحقاً.' }, 503);
+  if (!q.allowed) {
+    return json({
+      error: 'بلغت الحد اليومي للمساعد الذكي (' + AI_DAILY_LIMIT + ' طلباً كل 24 ساعة). حاول لاحقاً.',
+      code: 'quota_exceeded',
+      limit: q.limit,
+      remaining: 0,
+      reset_at: q.reset_at,
+    }, 429);
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
@@ -46,6 +67,8 @@ Deno.serve(async (req) => {
         return json({ error: 'نص القضية غير صالح (40 إلى 12000 حرف).' }, 400);
       }
       if (!body.ruleset || rulesetJson.length > 30000) return json({ error: 'قواعد غير صالحة.' }, 400);
+      const blocked = await checkQuota(supa);
+      if (blocked) return blocked;
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {
@@ -76,6 +99,8 @@ Deno.serve(async (req) => {
     if (!Array.isArray(records) || records.length === 0) {
       return json({ answer: 'لا توجد سجلات في قاعدة البيانات مرتبطة بسؤالك، لذلك لن أُنشئ رأياً قانونياً دون مستند.', used: 0 });
     }
+    const blocked = await checkQuota(supa);
+    if (blocked) return blocked;
     const used = records.slice(0, 8);
     const ctx = used.map((r: Record<string, string>, i: number) =>
       `[${i + 1}] الجدول: ${r.table ?? ''} | العنوان: ${r.title ?? ''} | الحالة: ${r.status || 'غير محددة'} | المصدر: ${r.source || 'غير محدد'}\n${String(r.body ?? '').slice(0, 3000)}`
